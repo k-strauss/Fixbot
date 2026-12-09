@@ -173,8 +173,8 @@ namespace FixBot
                 : 0;
 
         FILETIME threshold = {};
-        threshold.LowPart = thresholdValue.LowPart;
-        threshold.HighPart = thresholdValue.HighPart;
+        threshold.dwLowDateTime = thresholdValue.LowPart;
+        threshold.dwHighDateTime = thresholdValue.HighPart;
 
         ScanTotals totals;
         std::vector<std::wstring> roots;
