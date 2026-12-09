@@ -97,11 +97,39 @@ namespace
         return true;
     }
 
+    bool ReadRegistryDword(HKEY key, const wchar_t* field, DWORD& value)
+    {
+        DWORD type = 0;
+        DWORD bytes = sizeof(value);
+        return RegQueryValueExW(key, field, nullptr, &type,
+            reinterpret_cast<BYTE*>(&value), &bytes) == ERROR_SUCCESS &&
+            type == REG_DWORD && bytes == sizeof(value);
+    }
+
+    bool IsAllowedStartupKey(const std::wstring& path)
+    {
+        return path == kStartupRunKeys[0] || path == kStartupRunKeys[1];
+    }
+
+    bool IsSameRegistryValue(HKEY key, const std::wstring& name,
+        DWORD expectedType, const std::vector<BYTE>& expectedData)
+    {
+        DWORD type = 0, bytes = 0;
+        if (RegQueryValueExW(key, name.c_str(), nullptr, &type, nullptr, &bytes) != ERROR_SUCCESS ||
+            type != expectedType || bytes != expectedData.size())
+            return false;
+        std::vector<BYTE> current(bytes);
+        return RegQueryValueExW(key, name.c_str(), nullptr, &type,
+            current.data(), &bytes) == ERROR_SUCCESS &&
+            type == expectedType && current == expectedData;
+    }
+
     struct CleanupTotals
     {
         unsigned long long deletedFiles = 0;
         unsigned long long deletedBytes = 0;
         unsigned long long failedFiles = 0;
+        unsigned long long skippedFiles = 0;
     };
 
     bool IsOlderThan(const FILETIME& modified, const FILETIME& cutoff)
@@ -161,31 +189,66 @@ namespace
             }
             path += data.cFileName;
 
+            // V10 : ne pas descendre dans les sous-dossiers. Cela evite
+            // de parcourir un chemin qui pourrait avoir ete remplace par une jonction.
             if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
-            {
-                CleanDirectory(path, cutoff, totals, depth + 1);
-                continue; // Les dossiers ne sont jamais supprimes.
-            }
-
-            if (!IsOlderThan(data.ftLastWriteTime, cutoff))
             {
                 continue;
             }
 
-            const unsigned long long size =
-                (static_cast<unsigned long long>(data.nFileSizeHigh) << 32) |
-                data.nFileSizeLow;
+            if ((data.dwFileAttributes &
+                (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_READONLY |
+                 FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM)) != 0)
+            {
+                ++totals.skippedFiles;
+                continue;
+            }
 
-            if (DeleteFileW(path.c_str()))
+            // Ouvre l'objet lui-meme sans suivre un eventuel lien symbolique.
+            HANDLE candidate = CreateFileW(
+                path.c_str(), DELETE | FILE_READ_ATTRIBUTES,
+                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+            if (candidate == INVALID_HANDLE_VALUE)
+            {
+                ++totals.failedFiles;
+                continue;
+            }
+
+            BY_HANDLE_FILE_INFORMATION info = {};
+            const bool infoOk = GetFileInformationByHandle(candidate, &info) != FALSE;
+            const DWORD attributes = info.dwFileAttributes;
+            FILETIME handleModified = info.ftLastWriteTime;
+            const bool safeAttributes = infoOk &&
+                (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT |
+                    FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM)) == 0;
+
+            if (!safeAttributes || !IsOlderThan(handleModified, cutoff))
+            {
+                if (infoOk && (attributes & (FILE_ATTRIBUTE_DIRECTORY |
+                    FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_READONLY |
+                    FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM)) != 0)
+                    ++totals.skippedFiles;
+                CloseHandle(candidate);
+                continue;
+            }
+
+            const unsigned long long size =
+                (static_cast<unsigned long long>(info.nFileSizeHigh) << 32) |
+                info.nFileSizeLow;
+            FILE_DISPOSITION_INFO disposition = {};
+            disposition.DeleteFile = TRUE;
+            if (SetFileInformationByHandle(candidate, FileDispositionInfo,
+                    &disposition, sizeof(disposition)))
             {
                 ++totals.deletedFiles;
                 totals.deletedBytes += size;
             }
             else
             {
-                // Fichier verrouille, inaccessible ou protege : on le laisse.
                 ++totals.failedFiles;
             }
+            CloseHandle(candidate);
         }
         while (FindNextFileW(search, &data));
 
@@ -354,6 +417,14 @@ namespace FixBot
             RegDeleteTreeW(HKEY_CURRENT_USER, backupPath.c_str());
             return L"Impossible d'ouvrir l'entree originale. Elle est conservee.";
         }
+        // Evite de supprimer une valeur qui aurait change entre sa lecture et
+        // la sauvegarde : on compare a nouveau type et contenu juste avant retrait.
+        if (!IsSameRegistryValue(original, valueName, match.type, match.data))
+        {
+            RegCloseKey(original);
+            RegDeleteTreeW(HKEY_CURRENT_USER, backupPath.c_str());
+            return L"L'entree a change pendant l'operation. Aucune suppression effectuee.";
+        }
         const LSTATUS deleted = RegDeleteValueW(original, valueName.c_str());
         RegCloseKey(original);
         if (deleted != ERROR_SUCCESS)
@@ -375,19 +446,21 @@ namespace FixBot
             return L"Aucune sauvegarde FixBot trouvee pour ce nom.";
 
         std::wstring savedName, sourcePath;
-        DWORD type = 0, typeBytes = sizeof(type), dataBytes = 0;
-        DWORD sourceView = 0, sourceViewBytes = sizeof(sourceView);
+        DWORD type = 0, dataBytes = 0, sourceView = 0;
         const bool metadataOk =
             ReadRegistryString(backup, L"ValueName", savedName) &&
             ReadRegistryString(backup, L"SourceSubKey", sourcePath) &&
-            RegQueryValueExW(backup, L"ValueType", nullptr, nullptr,
-                reinterpret_cast<BYTE*>(&type), &typeBytes) == ERROR_SUCCESS &&
+            ReadRegistryDword(backup, L"ValueType", type) &&
+            ReadRegistryDword(backup, L"SourceView", sourceView) &&
             RegQueryValueExW(backup, L"ValueData", nullptr, nullptr,
                 nullptr, &dataBytes) == ERROR_SUCCESS &&
-            RegQueryValueExW(backup, L"SourceView", nullptr, nullptr,
-                reinterpret_cast<BYTE*>(&sourceView), &sourceViewBytes) == ERROR_SUCCESS &&
+            savedName == valueName &&
+            IsAllowedStartupKey(sourcePath) &&
             (sourceView == KEY_WOW64_32KEY || sourceView == KEY_WOW64_64KEY) &&
-            (type == REG_SZ || type == REG_EXPAND_SZ);
+            (type == REG_SZ || type == REG_EXPAND_SZ) &&
+            dataBytes >= sizeof(wchar_t) &&
+            (dataBytes % sizeof(wchar_t)) == 0 &&
+            dataBytes <= 1024 * 1024;
         if (!metadataOk)
         {
             RegCloseKey(backup);
