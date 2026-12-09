@@ -16,6 +16,7 @@ namespace
 {
     constexpr int ID_SCAN_BUTTON = 1001;
     constexpr int ID_EMPTY_RECYCLE_BIN_BUTTON = 1002;
+    constexpr int ID_CLEAN_TEMP_BUTTON = 1003;
 
     HWND g_diskText = nullptr;
     HWND g_ramText = nullptr;
@@ -254,6 +255,15 @@ namespace
             );
             SetControlFont(repairButton, font);
 
+            HWND cleanTempButton = CreateWindowW(
+                L"BUTTON", L"Nettoyer les anciens fichiers temporaires",
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+                245, 1470, 330, 45, hwnd,
+                reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_CLEAN_TEMP_BUTTON)),
+                nullptr, nullptr
+            );
+            SetControlFont(cleanTempButton, font);
+
             return 0;
         }
 
@@ -261,6 +271,28 @@ namespace
             if (LOWORD(wParam) == ID_SCAN_BUTTON)
             {
                 ScanComputer();
+                return 0;
+            }
+
+
+            if (LOWORD(wParam) == ID_CLEAN_TEMP_BUTTON)
+            {
+                const int answer = MessageBoxW(
+                    hwnd,
+                    L"FixBot va supprimer les fichiers des dossiers temporaires "
+                    L"de l'utilisateur et de Windows dont la derniere modification "
+                    L"remonte a au moins sept jours. Les dossiers, fichiers recents "
+                    L"et liens/jonctions seront conserves. Certains fichiers peuvent "
+                    L"etre necessaires a une application.\n\nContinuer ?",
+                    L"Confirmer le nettoyage temporaire",
+                    MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2
+                );
+                if (answer == IDYES)
+                {
+                    const std::wstring result = FixBot::CleanOldTemporaryFiles();
+                    MessageBoxW(hwnd, result.c_str(), L"Resultat du nettoyage",
+                        MB_OK | MB_ICONINFORMATION);
+                }
                 return 0;
             }
 
