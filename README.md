@@ -54,6 +54,19 @@ rester utilisables sans connexion Internet.
 Cette version est une base de developpement. Elle n'a pas encore ete
 compilee ni testee sur Windows.
 
+### Version 3 - Analyse des programmes au demarrage
+
+- Lecture des entrees Run et RunOnce du Registre Windows.
+- Analyse des emplacements de l'utilisateur actuel et de tous les utilisateurs.
+- Lecture des vues 32 bits et 64 bits du Registre.
+- Affichage du nom de l'entree, de sa commande et de son emplacement.
+- Expansion des variables d'environnement pour rendre les commandes plus lisibles.
+- Fonctionnement en lecture seule : aucune entree n'est desactivee, supprimee ou modifiee.
+- Avertissement indiquant qu'une entree de demarrage n'est pas automatiquement inutile.
+
+Le scanner ne couvre pas encore les dossiers de demarrage Windows ni les taches
+planifiees. Cette version n'a pas encore ete compilee ni testee sur Windows.
+
 ## Compilation
 
 La compilation sera faite uniquement lorsque les fonctionnalites prevues
