@@ -21,7 +21,7 @@ jobs:
         run: cmake -S . -B build -A x64
 
       - name: Compiler FixBot en Release
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --parallel --verbose
 
       - name: Verifier la presence de l'executable
         shell: pwsh
