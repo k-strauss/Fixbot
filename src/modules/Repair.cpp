@@ -146,14 +146,8 @@ namespace
     void CleanDirectory(
         const std::wstring& directory,
         const FILETIME& cutoff,
-        CleanupTotals& totals,
-        unsigned int depth)
+        CleanupTotals& totals)
     {
-        if (depth > 32)
-        {
-            return;
-        }
-
         std::wstring pattern = directory;
         if (!pattern.empty() && pattern.back() != L'\\')
         {
@@ -179,6 +173,7 @@ namespace
             // Ne jamais suivre les liens/jonctions hors des dossiers temporaires.
             if ((data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
             {
+                ++totals.skippedFiles;
                 continue;
             }
 
@@ -341,9 +336,10 @@ namespace FixBot
                 (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0 ||
                 (attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
             {
+                ++totals.failedFiles;
                 continue;
             }
-            CleanDirectory(root, cutoff, totals, 0);
+            CleanDirectory(root, cutoff, totals);
         }
 
         std::wostringstream output;
@@ -352,9 +348,11 @@ namespace FixBot
                << totals.deletedFiles << L"\n"
                << L"Espace correspondant : " << FormatCleanupSize(totals.deletedBytes) << L"\n"
                << L"Fichiers ignores car verrouilles ou inaccessibles : "
-               << totals.failedFiles << L"\n\n"
-               << L"Les dossiers ne sont pas supprimes. Les fichiers recents et "
-               << L"les liens/jonctions sont ignores.";
+               << totals.failedFiles << L"\n"
+               << L"Fichiers proteges, masques, systeme ou liens ignores : "
+               << totals.skippedFiles << L"\n\n"
+               << L"Seuls les fichiers directement dans les deux dossiers temporaires "
+               << L"sont examines. Les sous-dossiers ne sont pas parcourus.";
         return output.str();
     }
 
