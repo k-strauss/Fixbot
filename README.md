@@ -120,3 +120,16 @@ Le premier build etait donc en echec et aucun FixBot.exe n'a ete publie. Le code
 sur main, mais une nouvelle execution CI sur ce dernier commit reste necessaire pour confirmer
 la compilation et produire l'artefact. Les essais interactifs sur Windows 10 et 11 restent aussi
 a faire.
+
+
+### Compilation validee
+
+La deuxieme execution GitHub Actions (run #8, commit de code `ab670d9f632d07b78c4998236f09ca936a828bea`)
+a reussi : configuration CMake, compilation Release x64 avec MSVC, verification de la presence
+de `build/Release/FixBot.exe` et publication de l'artefact `FixBot-Windows-x64`.
+Le journal MSBuild indique 0 avertissement et 0 erreur. L'artefact contient un seul fichier
+`FixBot.exe` (389 632 octets) et expire apres 14 jours.
+
+La compilation est donc validee dans le runner Windows Server 2025. Les tests fonctionnels
+interactifs sur des machines Windows 10 et Windows 11 restent a effectuer avant une diffusion
+publique definitive.
