@@ -6,6 +6,8 @@
 #include <sstream>
 #include <iomanip>
 
+#include "modules/RamScanner.h"
+
 namespace
 {
     constexpr int ID_SCAN_BUTTON = 1001;
@@ -13,6 +15,7 @@ namespace
     HWND g_diskText = nullptr;
     HWND g_ramText = nullptr;
     HWND g_statusText = nullptr;
+    HWND g_processText = nullptr;
 
     std::wstring FormatGB(unsigned long long bytes)
     {
@@ -89,42 +92,6 @@ namespace
         return result.str();
     }
 
-    std::wstring GetRamInformation()
-    {
-        MEMORYSTATUSEX memory = {};
-        memory.dwLength = sizeof(memory);
-
-        if (!GlobalMemoryStatusEx(&memory))
-        {
-            return L"Impossible de lire les informations de la RAM.";
-        }
-
-        const unsigned long long total = memory.ullTotalPhys;
-        const unsigned long long available = memory.ullAvailPhys;
-        const unsigned long long used = total - available;
-
-        std::wostringstream result;
-        result << L"Memoire RAM totale : " << FormatGB(total) << L"\n"
-               << L"RAM utilisee : " << FormatGB(used) << L"\n"
-               << L"RAM disponible : " << FormatGB(available) << L"\n"
-               << L"Occupation : " << memory.dwMemoryLoad << L" %\n\n";
-
-        if (memory.dwMemoryLoad >= 90)
-        {
-            result << L"Attention : ta RAM est presque pleine !";
-        }
-        else if (memory.dwMemoryLoad >= 75)
-        {
-            result << L"Ta RAM est assez utilisee.";
-        }
-        else
-        {
-            result << L"Ta memoire RAM semble correcte.";
-        }
-
-        return result.str();
-    }
-
     void SetControlFont(HWND control, HFONT font)
     {
         if (control != nullptr)
@@ -143,10 +110,13 @@ namespace
         SetWindowTextW(g_statusText, L"Analyse de ton ordinateur en cours...");
 
         const std::wstring diskInformation = GetDiskInformation();
-        const std::wstring ramInformation = GetRamInformation();
+        const std::wstring ramInformation = FixBot::GetRamInformation();
+        const std::wstring processInformation =
+            FixBot::GetTopMemoryProcesses(8);
 
         SetWindowTextW(g_diskText, diskInformation.c_str());
         SetWindowTextW(g_ramText, ramInformation.c_str());
+        SetWindowTextW(g_processText, processInformation.c_str());
         SetWindowTextW(g_statusText, L"Analyse terminee !");
     }
 
@@ -196,16 +166,25 @@ namespace
                 L"STATIC",
                 L"Memoire RAM : en attente du scan.",
                 WS_CHILD | WS_VISIBLE | SS_LEFT,
-                25, 215, 550, 105,
+                25, 215, 550, 95,
                 hwnd, nullptr, nullptr, nullptr
             );
             SetControlFont(g_ramText, font);
+
+            g_processText = CreateWindowW(
+                L"STATIC",
+                L"Les programmes les plus gourmands apparaitront ici.",
+                WS_CHILD | WS_VISIBLE | SS_LEFT,
+                25, 320, 570, 210,
+                hwnd, nullptr, nullptr, nullptr
+            );
+            SetControlFont(g_processText, font);
 
             HWND scanButton = CreateWindowW(
                 L"BUTTON",
                 L"Scanner mon PC",
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
-                25, 340, 200, 45,
+                25, 550, 200, 45,
                 hwnd,
                 reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_SCAN_BUTTON)),
                 nullptr,
@@ -217,7 +196,7 @@ namespace
                 L"STATIC",
                 L"FixBot est pret.",
                 WS_CHILD | WS_VISIBLE | SS_LEFT,
-                245, 350, 350, 30,
+                245, 560, 350, 30,
                 hwnd, nullptr, nullptr, nullptr
             );
             SetControlFont(g_statusText, font);
@@ -278,7 +257,7 @@ int WINAPI wWinMain(
         CW_USEDEFAULT,
         CW_USEDEFAULT,
         640,
-        460,
+        660,
         nullptr,
         nullptr,
         hInstance,
