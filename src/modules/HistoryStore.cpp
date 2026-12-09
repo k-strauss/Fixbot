@@ -3,7 +3,9 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <cwchar>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace
@@ -101,7 +103,7 @@ namespace FixBot
 
         HANDLE file = CreateFileW(
             path.c_str(),
-            FILE_APPEND_DATA,
+            FILE_APPEND_DATA | FILE_READ_ATTRIBUTES,
             FILE_SHARE_READ,
             nullptr,
             OPEN_ALWAYS,
