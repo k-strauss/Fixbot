@@ -113,3 +113,20 @@ de restauration/confirmation supplementaires. Le bouton de vidage de la
 Corbeille est la seule action de reparation disponible a ce stade.
 
 Cette version n'a pas encore ete compilee ni testee sur Windows.
+
+### Suite de la version 6 - Nettoyage temporaire controle
+
+- Ajout d'un bouton distinct pour nettoyer les anciens fichiers temporaires.
+- Nouvelle confirmation avant le nettoyage.
+- Cible les dossiers temporaires de l'utilisateur et de Windows.
+- Ne traite que les fichiers dont la derniere modification remonte a au moins sept jours.
+- Ne supprime jamais les dossiers et ignore les liens/jonctions (reparse points).
+- Laisse en place les fichiers verrouilles ou inaccessibles et indique leur nombre.
+- Affiche le nombre de fichiers supprimes et leur taille cumulee.
+
+**Limite restante de V6 :** la desactivation reversible des programmes au
+demarrage n'est pas encore implementee. Elle necessite un mecanisme de sauvegarde
+et de restauration des entrees du Registre, qui sera ajoute avant de considerer
+V6 comme terminee.
+
+Cette extension n'a pas encore ete compilee ni testee sur Windows.
