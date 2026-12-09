@@ -130,3 +130,19 @@ et de restauration des entrees du Registre, qui sera ajoute avant de considerer
 V6 comme terminee.
 
 Cette extension n'a pas encore ete compilee ni testee sur Windows.
+
+### Suite de la version 6 - Desactivation reversible du demarrage
+
+- Ajout d'un champ pour saisir le nom exact d'une entree du scan.
+- Ajout des boutons « Desactiver » et « Restaurer », avec confirmation distincte.
+- La fonction agit uniquement sur les entrees Run/RunOnce du profil Windows actuel (HKCU), pas sur les autres utilisateurs ni sur les entrees machine (HKLM).
+- Avant retrait, FixBot sauvegarde le nom, la commande brute, le type Registre, l'emplacement et la vue 32/64 bits sous HKCU\Software\FixBot\DisabledStartup.
+- La restauration remet l'entree dans sa cle et sa vue d'origine, sans ecraser une entree qui existerait deja.
+- Si plusieurs entrees correspondent au meme nom, si une sauvegarde existe deja ou si le type n'est pas pris en charge, FixBot refuse de modifier le Registre.
+
+La liste des programmes au demarrage reste un inventaire informatif. Pour agir,
+l'utilisateur doit recopier le nom exact de l'entree dans le champ prevu. Les
+entrees HKLM, les dossiers de demarrage et les taches planifiees ne sont pas
+desactivables par cette fonction.
+
+Cette extension n'a pas encore ete compilee ni testee sur Windows.
