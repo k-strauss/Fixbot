@@ -71,7 +71,7 @@ namespace
                         const std::size_t charCount = actual / sizeof(wchar_t);
                         bool terminated = false;
                         for (std::size_t i = 0; i < charCount; ++i)
-                            if (text[i] == L'\\0') { terminated = true; break; }
+                            if (text[i] == L'\0') { terminated = true; break; }
                         if (terminated)
                         {
                             ++count;
@@ -316,8 +316,8 @@ namespace FixBot
             : 0;
 
         FILETIME cutoff = {};
-        cutoff.LowPart = cutoffValue.LowPart;
-        cutoff.HighPart = cutoffValue.HighPart;
+        cutoff.dwLowDateTime = cutoffValue.LowPart;
+        cutoff.dwHighDateTime = cutoffValue.HighPart;
 
         std::vector<std::wstring> roots;
         wchar_t userTemp[MAX_PATH] = {};
