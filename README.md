@@ -97,3 +97,19 @@ Cette version n'a pas encore ete compilee ni testee sur Windows.
 
 La compilation sera faite uniquement lorsque les fonctionnalites prevues
 seront implementees et que le depot sera pret pour la phase finale.
+
+### Version 6 - Premiere action de reparation controlee
+
+- Ajout d'un bouton distinct « Vider la Corbeille ».
+- Affichage d'une confirmation explicite avant toute action.
+- Avertissement clair : le vidage retire les elements de la Corbeille et ils ne pourront plus etre restaures depuis celle-ci.
+- Utilisation de l'API Windows Shell ; aucun appel n'est effectue automatiquement pendant l'analyse.
+- Affichage du resultat ou du code d'erreur renvoye par Windows.
+
+**Limites de cette premiere etape de reparation :** le nettoyage des fichiers
+temporaires et la desactivation reversible d'un programme au demarrage ne sont
+pas encore implementes. Ils necessitent une selection precise et des mecanismes
+de restauration/confirmation supplementaires. Le bouton de vidage de la
+Corbeille est la seule action de reparation disponible a ce stade.
+
+Cette version n'a pas encore ete compilee ni testee sur Windows.
