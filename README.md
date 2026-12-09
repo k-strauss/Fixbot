@@ -50,3 +50,19 @@ La compilation est volontairement reportee jusqu'a la fin des fonctionnalites et
 des audits. A ce stade, le code n'a pas encore ete compile ni teste sur Windows.
 Les etapes suivantes sont l'audit de securite/confidentialite puis l'audit
 complet du code, avant la phase finale de compilation et de tests sur Windows 10 et 11.
+
+
+### V10 - Audit de securite et de confidentialite
+
+- Revue statique des modules C++ et des actions qui touchent aux fichiers et au Registre.
+- Nettoyage temporaire durci : seuls les fichiers directement dans les dossiers temporaires racine sont examines ; les sous-dossiers restent intacts.
+- Les fichiers masques, systeme, en lecture seule et les points de reanalyse sont ignores ; les candidats sont verifies via un handle avant suppression.
+- La desactivation du demarrage verifie que l'entree n'a pas change avant de la retirer.
+- La restauration limite les emplacements aux cles Run/RunOnce attendues et valide les types et tailles de la sauvegarde.
+- Correction du routage des evenements dans l'onglet Conseils et historique.
+- Ajout de SECURITY.md pour documenter les controles, limites et risques restants.
+
+Cette revue est statique : aucune compilation ni execution n'a ete effectuee.
+Elle ne constitue pas une certification de securite. Les limites restantes,
+notamment l'absence de rotation du journal et le travail synchrone de l'interface,
+sont detaillees dans SECURITY.md.
