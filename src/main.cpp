@@ -13,6 +13,7 @@
 #include "modules/TempScanner.h"
 #include "modules/Repair.h"
 #include "modules/AdviceEngine.h"
+#include "modules/HistoryStore.h"
 
 namespace
 {
@@ -21,6 +22,7 @@ namespace
     constexpr int ID_CLEAN_TEMP_BUTTON = 1003;
     constexpr int ID_DISABLE_STARTUP_BUTTON = 1004;
     constexpr int ID_RESTORE_STARTUP_BUTTON = 1005;
+    constexpr int ID_HISTORY_BUTTON = 1006;
     HWND g_startupNameEdit = nullptr;
 
     HWND g_diskText = nullptr;
@@ -31,6 +33,7 @@ namespace
     HWND g_driverText = nullptr;
     HWND g_tempText = nullptr;
     HWND g_adviceText = nullptr;
+    HWND g_historyText = nullptr;
 
     std::wstring FormatGB(unsigned long long bytes)
     {
@@ -150,7 +153,24 @@ namespace
             driverInformation,
             tempInformation);
         SetWindowTextW(g_adviceText, localAdvice.c_str());
-        SetWindowTextW(g_statusText, L"Analyse terminee !");
+
+        std::wstring historySummary =
+            L"Disque : " + diskInformation +
+            L" | RAM : " + ramInformation +
+            L" | Processus : " + processInformation +
+            L" | Demarrage : " + startupInformation +
+            L" | Pilotes : " + driverInformation +
+            L" | Temporaires : " + tempInformation +
+            L" | Conseils : " + localAdvice;
+        if (!FixBot::SaveHistoryEntry(L"Analyse", historySummary))
+        {
+            SetWindowTextW(g_statusText,
+                L"Analyse terminee, mais impossible d'enregistrer l'historique.");
+        }
+        else
+        {
+            SetWindowTextW(g_statusText, L"Analyse terminee !");
+        }
     }
 
     LRESULT CALLBACK WindowProcedure(
@@ -320,6 +340,24 @@ namespace
             );
             SetControlFont(g_adviceText, font);
 
+            HWND historyButton = CreateWindowW(
+                L"BUTTON", L"Afficher l'historique local",
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+                25, 1880, 230, 42, hwnd,
+                reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_HISTORY_BUTTON)),
+                nullptr, nullptr
+            );
+            SetControlFont(historyButton, font);
+
+            g_historyText = CreateWindowW(
+                L"STATIC",
+                L"L'historique des analyses et des actions apparaitra ici.",
+                WS_CHILD | WS_VISIBLE | SS_LEFT,
+                25, 1935, 700, 260,
+                hwnd, nullptr, nullptr, nullptr
+            );
+            SetControlFont(g_historyText, font);
+
             return 0;
         }
 
@@ -327,6 +365,13 @@ namespace
             if (LOWORD(wParam) == ID_SCAN_BUTTON)
             {
                 ScanComputer();
+                return 0;
+            }
+
+            if (LOWORD(wParam) == ID_HISTORY_BUTTON)
+            {
+                const std::wstring history = FixBot::GetHistoryInformation(25);
+                SetWindowTextW(g_historyText, history.c_str());
                 return 0;
             }
 
@@ -360,6 +405,9 @@ namespace
                     const std::wstring result = disable
                         ? FixBot::DisableCurrentUserStartupEntry(valueName)
                         : FixBot::RestoreCurrentUserStartupEntry(valueName);
+                    FixBot::SaveHistoryEntry(
+                        disable ? L"Desactivation demarrage" : L"Restauration demarrage",
+                        valueName + L" : " + result);
                     MessageBoxW(hwnd, result.c_str(), L"FixBot",
                         MB_OK | MB_ICONINFORMATION);
                     SetWindowTextW(g_startupText, FixBot::GetStartupPrograms().c_str());
@@ -382,6 +430,7 @@ namespace
                 if (answer == IDYES)
                 {
                     const std::wstring result = FixBot::CleanOldTemporaryFiles();
+                    FixBot::SaveHistoryEntry(L"Nettoyage temporaire", result);
                     MessageBoxW(hwnd, result.c_str(), L"Resultat du nettoyage",
                         MB_OK | MB_ICONINFORMATION);
                 }
@@ -402,6 +451,7 @@ namespace
                 {
                     const std::wstring result = FixBot::EmptyRecycleBin();
                     const bool failed = result.find(L"Impossible") == 0;
+                    FixBot::SaveHistoryEntry(L"Corbeille", result);
                     MessageBoxW(hwnd, result.c_str(), L"FixBot",
                         MB_OK | (failed ? MB_ICONERROR : MB_ICONINFORMATION));
                 }
@@ -455,7 +505,7 @@ int WINAPI wWinMain(
         CW_USEDEFAULT,
         CW_USEDEFAULT,
         780,
-        1950,
+        2300,
         nullptr,
         nullptr,
         hInstance,
