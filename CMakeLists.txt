@@ -16,6 +16,7 @@ add_executable(FixBot WIN32
     src/modules/StartupScanner.cpp
     src/modules/DriverScanner.cpp
     src/modules/TempScanner.cpp
+    src/modules/Repair.cpp
 )
 
 target_compile_definitions(FixBot PRIVATE
@@ -34,4 +35,5 @@ target_link_libraries(FixBot PRIVATE
     psapi
     advapi32
     setupapi
+    shell32
 )
