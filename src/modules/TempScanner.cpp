@@ -2,6 +2,7 @@
 
 #include <windows.h>
 
+#include <cwchar>
 #include <iomanip>
 #include <sstream>
 #include <string>
