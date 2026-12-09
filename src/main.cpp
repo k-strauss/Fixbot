@@ -7,6 +7,7 @@
 #include <iomanip>
 
 #include "modules/RamScanner.h"
+#include "modules/StartupScanner.h"
 
 namespace
 {
@@ -16,6 +17,7 @@ namespace
     HWND g_ramText = nullptr;
     HWND g_statusText = nullptr;
     HWND g_processText = nullptr;
+    HWND g_startupText = nullptr;
 
     std::wstring FormatGB(unsigned long long bytes)
     {
@@ -113,10 +115,13 @@ namespace
         const std::wstring ramInformation = FixBot::GetRamInformation();
         const std::wstring processInformation =
             FixBot::GetTopMemoryProcesses(8);
+        const std::wstring startupInformation =
+            FixBot::GetStartupPrograms();
 
         SetWindowTextW(g_diskText, diskInformation.c_str());
         SetWindowTextW(g_ramText, ramInformation.c_str());
         SetWindowTextW(g_processText, processInformation.c_str());
+        SetWindowTextW(g_startupText, startupInformation.c_str());
         SetWindowTextW(g_statusText, L"Analyse terminee !");
     }
 
@@ -175,16 +180,25 @@ namespace
                 L"STATIC",
                 L"Les programmes les plus gourmands apparaitront ici.",
                 WS_CHILD | WS_VISIBLE | SS_LEFT,
-                25, 320, 570, 210,
+                25, 320, 700, 175,
                 hwnd, nullptr, nullptr, nullptr
             );
             SetControlFont(g_processText, font);
+
+            g_startupText = CreateWindowW(
+                L"STATIC",
+                L"Les programmes configures au demarrage apparaitront ici.",
+                WS_CHILD | WS_VISIBLE | SS_LEFT,
+                25, 505, 700, 260,
+                hwnd, nullptr, nullptr, nullptr
+            );
+            SetControlFont(g_startupText, font);
 
             HWND scanButton = CreateWindowW(
                 L"BUTTON",
                 L"Scanner mon PC",
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
-                25, 550, 200, 45,
+                25, 785, 200, 45,
                 hwnd,
                 reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_SCAN_BUTTON)),
                 nullptr,
@@ -196,7 +210,7 @@ namespace
                 L"STATIC",
                 L"FixBot est pret.",
                 WS_CHILD | WS_VISIBLE | SS_LEFT,
-                245, 560, 350, 30,
+                245, 795, 450, 30,
                 hwnd, nullptr, nullptr, nullptr
             );
             SetControlFont(g_statusText, font);
@@ -256,8 +270,8 @@ int WINAPI wWinMain(
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT,
         CW_USEDEFAULT,
-        640,
-        660,
+        780,
+        900,
         nullptr,
         nullptr,
         hInstance,
