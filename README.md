@@ -80,6 +80,19 @@ Cet inventaire ne garantit pas qu'un pilote est a jour ou optimal. Il ne remplac
 pas la verification des versions sur le site du fabricant. Cette version n'a pas
 encore ete compilee ni testee sur Windows.
 
+### Version 5 - Analyse des fichiers temporaires
+
+- Analyse le dossier temporaire de l'utilisateur et le dossier temporaire Windows.
+- Parcourt les sous-dossiers sans suivre les points de jonction ou autres reparse points.
+- Compte les fichiers et calcule leur taille totale.
+- Identifie separement les fichiers dont la derniere modification remonte a au moins sept jours.
+- Signale les emplacements inaccessibles.
+- Fonctionnement en lecture seule : aucun fichier n'est supprime, deplace ou modifie.
+
+L'anciennete d'un fichier ne prouve pas qu'il est inutile. Le total affiche est
+une estimation des donnees examinees, pas une promesse d'espace recuperable.
+Cette version n'a pas encore ete compilee ni testee sur Windows.
+
 ## Compilation
 
 La compilation sera faite uniquement lorsque les fonctionnalites prevues
