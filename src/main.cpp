@@ -17,6 +17,9 @@ namespace
     constexpr int ID_SCAN_BUTTON = 1001;
     constexpr int ID_EMPTY_RECYCLE_BIN_BUTTON = 1002;
     constexpr int ID_CLEAN_TEMP_BUTTON = 1003;
+    constexpr int ID_DISABLE_STARTUP_BUTTON = 1004;
+    constexpr int ID_RESTORE_STARTUP_BUTTON = 1005;
+    HWND g_startupNameEdit = nullptr;
 
     HWND g_diskText = nullptr;
     HWND g_ramText = nullptr;
@@ -264,6 +267,38 @@ namespace
             );
             SetControlFont(cleanTempButton, font);
 
+            HWND startupNameLabel = CreateWindowW(
+                L"STATIC", L"Nom exact du programme (profil Windows actuel) :",
+                WS_CHILD | WS_VISIBLE | SS_LEFT,
+                25, 1530, 420, 22, hwnd, nullptr, nullptr, nullptr
+            );
+            SetControlFont(startupNameLabel, font);
+
+            g_startupNameEdit = CreateWindowW(
+                L"EDIT", L"",
+                WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL,
+                25, 1555, 300, 28, hwnd, nullptr, nullptr, nullptr
+            );
+            SetControlFont(g_startupNameEdit, font);
+
+            HWND disableStartupButton = CreateWindowW(
+                L"BUTTON", L"Desactiver",
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+                340, 1552, 125, 34, hwnd,
+                reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_DISABLE_STARTUP_BUTTON)),
+                nullptr, nullptr
+            );
+            SetControlFont(disableStartupButton, font);
+
+            HWND restoreStartupButton = CreateWindowW(
+                L"BUTTON", L"Restaurer",
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+                475, 1552, 125, 34, hwnd,
+                reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_RESTORE_STARTUP_BUTTON)),
+                nullptr, nullptr
+            );
+            SetControlFont(restoreStartupButton, font);
+
             return 0;
         }
 
@@ -274,6 +309,42 @@ namespace
                 return 0;
             }
 
+
+
+            if (LOWORD(wParam) == ID_DISABLE_STARTUP_BUTTON ||
+                LOWORD(wParam) == ID_RESTORE_STARTUP_BUTTON)
+            {
+                const int length = GetWindowTextLengthW(g_startupNameEdit);
+                if (length <= 0)
+                {
+                    MessageBoxW(hwnd, L"Saisis le nom exact de l'entree comme affiche dans le scan.",
+                        L"FixBot", MB_OK | MB_ICONINFORMATION);
+                    return 0;
+                }
+                std::vector<wchar_t> nameBuffer(static_cast<std::size_t>(length) + 1);
+                GetWindowTextW(g_startupNameEdit, nameBuffer.data(), length + 1);
+                const std::wstring valueName(nameBuffer.data());
+
+                const bool disable = LOWORD(wParam) == ID_DISABLE_STARTUP_BUTTON;
+                const int answer = MessageBoxW(
+                    hwnd,
+                    disable
+                        ? L"FixBot va sauvegarder puis retirer cette entree du demarrage automatique du profil Windows actuel. Les entrees des autres utilisateurs ne seront pas touchees. Continuer ?"
+                        : L"FixBot va restaurer cette entree depuis sa sauvegarde dans son emplacement d'origine. Continuer ?",
+                    disable ? L"Confirmer la desactivation" : L"Confirmer la restauration",
+                    MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2
+                );
+                if (answer == IDYES)
+                {
+                    const std::wstring result = disable
+                        ? FixBot::DisableCurrentUserStartupEntry(valueName)
+                        : FixBot::RestoreCurrentUserStartupEntry(valueName);
+                    MessageBoxW(hwnd, result.c_str(), L"FixBot",
+                        MB_OK | MB_ICONINFORMATION);
+                    SetWindowTextW(g_startupText, FixBot::GetStartupPrograms().c_str());
+                }
+                return 0;
+            }
 
             if (LOWORD(wParam) == ID_CLEAN_TEMP_BUTTON)
             {
@@ -363,7 +434,7 @@ int WINAPI wWinMain(
         CW_USEDEFAULT,
         CW_USEDEFAULT,
         780,
-        1650,
+        1700,
         nullptr,
         nullptr,
         hInstance,
