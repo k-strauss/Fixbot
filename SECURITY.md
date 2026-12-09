@@ -1,4 +1,4 @@
-# Audit de securite et de confidentialite - V10
+# Audit de securite, confidentialite et code - V11
 
 Date de revue : 2026-12-09
 Depot : k-strauss/Fixbot, branche main
@@ -62,9 +62,32 @@ ne constituent donc pas une certification de securite ni un test dynamique.
 - Cette revue statique ne remplace pas l'analyse dynamique, les tests de permissions,
   ni les tests sur Windows 10 et Windows 11.
 
-## Conclusion V10
+## Audit complet du code - V11
+
+La revue statique a egalement couvert les scanners RAM, demarrage, pilotes et fichiers temporaires,
+le moteur de conseils, l'historique, les fonctions de reparation, l'interface Win32 et CMake.
+
+Corrections complementaires appliquees :
+- Le scanner de demarrage borne les tailles des valeurs du Registre, verifie leur alignement UTF-16 et exige un terminateur nul avant de construire une chaine.
+- Le scanner de pilotes controle les types, tailles, alignements et terminateurs des proprietes SetupAPI et des chaines lues dans le Registre.
+- La recherche d'une entree a desactiver borne aussi la taille de sa sauvegarde et valide les donnees relues avant de permettre la modification du Registre.
+
+Points restant a verifier ou ameliorer :
+- La fenetre effectue encore les analyses et certaines reparations sur son thread principal ; elle peut sembler bloquee pendant une operation longue.
+- Plusieurs creations de controles Win32 ne verifient pas individuellement leur retour.
+- Certains parcours de fichiers ne rapportent pas toutes les erreurs renvoyees par FindNextFileW ; les compteurs d'acces peuvent donc etre incomplets.
+- Le scanner temporaire est en lecture seule, mais son parcours par chemins n'est pas protege contre tous les changements de dossiers concurrents pendant le scan.
+- Le journal local n'a toujours pas de rotation automatique ni de synchronisation multi-instance.
+- La desactivation du demarrage est limitee au profil actuel et aux valeurs Run/RunOnce.
+- Les performances, les droits necessaires et le comportement des API doivent etre confirmes par des tests sur de vraies machines Windows 10 et 11.
+
+## Conclusion V11
 
 Les corrections ci-dessus reduisent plusieurs risques identifies dans les actions
 de nettoyage et de restauration du Registre. FixBot reste un logiciel en cours de
 developpement : ne pas considerer cette revue comme une garantie d'absence de faille.
 La compilation et les tests restent reportes a la phase finale.
+
+La V11 ne constitue pas une validation de fonctionnement : aucun compilateur n'a ete lance,
+aucun executable n'a ete produit et aucun test dynamique n'a ete execute. La phase finale
+doit inclure compilation, tests Windows 10/11 et corrections basees sur les resultats.
