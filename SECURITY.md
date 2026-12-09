@@ -113,3 +113,15 @@ des definitions UNICODE redondantes dans main.cpp, depuis retirees.
 Cette premiere execution n'a pas produit d'executable. Les corrections sont poussees sur main,
 mais elles ne sont pas encore confirmees par une nouvelle compilation. Le runner utilise Windows
 Server 2025 : ce resultat ne remplace pas des tests sur Windows 10 et Windows 11 de bureau.
+
+
+## Deuxieme compilation automatisee - reussite
+
+Apres correction des erreurs FILETIME, le run GitHub Actions #8 a termine avec le statut
+success. CMake configure, MSVC compile la cible Release x64, le controle du fichier executable
+passe et l'artefact est publie. Le journal MSBuild indique zero avertissement et zero erreur.
+Le fichier produit est `FixBot.exe` (389 632 octets), embarque seul dans l'artefact ZIP.
+
+Le runner etait Windows Server 2025. Ce resultat valide la compilation, pas les essais
+fonctionnels sur Windows 10/11. L'interface, les actions de reparation et les comportements
+selon les permissions doivent encore etre testes sur ces versions de Windows.
