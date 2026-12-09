@@ -5,6 +5,7 @@
 #include <string>
 #include <sstream>
 #include <iomanip>
+#include <vector>
 
 #include "modules/RamScanner.h"
 #include "modules/StartupScanner.h"
