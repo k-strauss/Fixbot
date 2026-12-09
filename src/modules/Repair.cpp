@@ -57,19 +57,30 @@ namespace
                 if (RegQueryValueExW(key, name.c_str(), nullptr, &type,
                         nullptr, &bytes) == ERROR_SUCCESS &&
                     (type == REG_SZ || type == REG_EXPAND_SZ) &&
-                    bytes >= sizeof(wchar_t))
+                    bytes >= sizeof(wchar_t) && bytes <= 64 * 1024 &&
+                    (bytes % sizeof(wchar_t)) == 0)
                 {
-                    std::vector<BYTE> raw(bytes);
+                    std::vector<BYTE> raw(bytes, 0);
                     DWORD actual = bytes, actualType = 0;
                     if (RegQueryValueExW(key, name.c_str(), nullptr, &actualType,
-                            raw.data(), &actual) == ERROR_SUCCESS)
+                            raw.data(), &actual) == ERROR_SUCCESS &&
+                        actualType == type && actual >= sizeof(wchar_t) &&
+                        actual <= bytes && (actual % sizeof(wchar_t)) == 0)
                     {
-                        ++count;
-                        found.subKey = subKey;
-                        found.view = view;
-                        found.type = actualType;
-                        raw.resize(actual);
-                        found.data = std::move(raw);
+                        const wchar_t* text = reinterpret_cast<const wchar_t*>(raw.data());
+                        const std::size_t charCount = actual / sizeof(wchar_t);
+                        bool terminated = false;
+                        for (std::size_t i = 0; i < charCount; ++i)
+                            if (text[i] == L'\\0') { terminated = true; break; }
+                        if (terminated)
+                        {
+                            ++count;
+                            found.subKey = subKey;
+                            found.view = view;
+                            found.type = actualType;
+                            raw.resize(actual);
+                            found.data = std::move(raw);
+                        }
                     }
                 }
                 RegCloseKey(key);
