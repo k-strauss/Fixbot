@@ -38,4 +38,5 @@ target_link_libraries(FixBot PRIVATE
     advapi32
     setupapi
     shell32
+    comctl32
 )
