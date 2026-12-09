@@ -12,6 +12,7 @@
 #include "modules/DriverScanner.h"
 #include "modules/TempScanner.h"
 #include "modules/Repair.h"
+#include "modules/AdviceEngine.h"
 
 namespace
 {
@@ -29,6 +30,7 @@ namespace
     HWND g_startupText = nullptr;
     HWND g_driverText = nullptr;
     HWND g_tempText = nullptr;
+    HWND g_adviceText = nullptr;
 
     std::wstring FormatGB(unsigned long long bytes)
     {
@@ -139,6 +141,15 @@ namespace
         SetWindowTextW(g_startupText, startupInformation.c_str());
         SetWindowTextW(g_driverText, driverInformation.c_str());
         SetWindowTextW(g_tempText, tempInformation.c_str());
+
+        const std::wstring localAdvice = FixBot::GetLocalAdvice(
+            diskInformation,
+            ramInformation,
+            processInformation,
+            startupInformation,
+            driverInformation,
+            tempInformation);
+        SetWindowTextW(g_adviceText, localAdvice.c_str());
         SetWindowTextW(g_statusText, L"Analyse terminee !");
     }
 
@@ -300,6 +311,15 @@ namespace
             );
             SetControlFont(restoreStartupButton, font);
 
+            g_adviceText = CreateWindowW(
+                L"STATIC",
+                L"Les conseils locaux apparaitront apres le scan.",
+                WS_CHILD | WS_VISIBLE | SS_LEFT,
+                25, 1610, 700, 260,
+                hwnd, nullptr, nullptr, nullptr
+            );
+            SetControlFont(g_adviceText, font);
+
             return 0;
         }
 
@@ -435,7 +455,7 @@ int WINAPI wWinMain(
         CW_USEDEFAULT,
         CW_USEDEFAULT,
         780,
-        1700,
+        1950,
         nullptr,
         nullptr,
         hInstance,
