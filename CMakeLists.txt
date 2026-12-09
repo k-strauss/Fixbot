@@ -15,6 +15,7 @@ add_executable(FixBot WIN32
     src/modules/RamScanner.cpp
     src/modules/StartupScanner.cpp
     src/modules/DriverScanner.cpp
+    src/modules/TempScanner.cpp
 )
 
 target_compile_definitions(FixBot PRIVATE
