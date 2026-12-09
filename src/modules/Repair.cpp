@@ -329,7 +329,9 @@ namespace FixBot
             RegSetValueExW(backup, L"ValueType", 0, REG_DWORD,
                 reinterpret_cast<const BYTE*>(&savedType), sizeof(savedType)) == ERROR_SUCCESS &&
             RegSetValueExW(backup, L"ValueData", 0, REG_BINARY,
-                match.data.data(), static_cast<DWORD>(match.data.size())) == ERROR_SUCCESS;
+                match.data.data(), static_cast<DWORD>(match.data.size())) == ERROR_SUCCESS &&
+            RegSetValueExW(backup, L"SourceView", 0, REG_DWORD,
+                reinterpret_cast<const BYTE*>(&match.view), sizeof(match.view)) == ERROR_SUCCESS;
         if (!saved)
         {
             RegCloseKey(backup);
@@ -368,6 +370,7 @@ namespace FixBot
 
         std::wstring savedName, sourcePath;
         DWORD type = 0, typeBytes = sizeof(type), dataBytes = 0;
+        DWORD sourceView = 0, sourceViewBytes = sizeof(sourceView);
         const bool metadataOk =
             ReadRegistryString(backup, L"ValueName", savedName) &&
             ReadRegistryString(backup, L"SourceSubKey", sourcePath) &&
@@ -375,6 +378,9 @@ namespace FixBot
                 reinterpret_cast<BYTE*>(&type), &typeBytes) == ERROR_SUCCESS &&
             RegQueryValueExW(backup, L"ValueData", nullptr, nullptr,
                 nullptr, &dataBytes) == ERROR_SUCCESS &&
+            RegQueryValueExW(backup, L"SourceView", nullptr, nullptr,
+                reinterpret_cast<BYTE*>(&sourceView), &sourceViewBytes) == ERROR_SUCCESS &&
+            (sourceView == KEY_WOW64_32KEY || sourceView == KEY_WOW64_64KEY) &&
             (type == REG_SZ || type == REG_EXPAND_SZ);
         if (!metadataOk)
         {
@@ -392,7 +398,7 @@ namespace FixBot
 
         HKEY destination = nullptr;
         if (RegCreateKeyExW(HKEY_CURRENT_USER, sourcePath.c_str(), 0, nullptr,
-                REG_OPTION_NON_VOLATILE, KEY_QUERY_VALUE | KEY_SET_VALUE,
+                REG_OPTION_NON_VOLATILE, KEY_QUERY_VALUE | KEY_SET_VALUE | sourceView,
                 nullptr, &destination, nullptr) != ERROR_SUCCESS)
             return L"Impossible d'ouvrir l'emplacement d'origine.";
         if (RegQueryValueExW(destination, savedName.c_str(), nullptr,
