@@ -52,6 +52,16 @@ Les etapes suivantes sont l'audit de securite/confidentialite puis l'audit
 complet du code, avant la phase finale de compilation et de tests sur Windows 10 et 11.
 
 
+### V11 - Audit complet du code C++
+
+- Revue statique de tous les modules, de l'interface Win32 et de la configuration CMake.
+- Lecture des entrees Run/RunOnce bornee en taille, avec controle de l'alignement et du terminateur des chaines du Registre.
+- Lecture des informations de pilotes durcie : types, tailles, alignement et terminaison des chaines controles avant utilisation.
+- Recherche des risques de ressources, erreurs Win32, operations fichier/Registre et coherence entre modules.
+- Les limites non resolues et les tests necessaires sont consignes dans SECURITY.md.
+
+Cette etape reste une revue de code : aucune compilation ni execution n'a ete effectuee.
+
 ### V10 - Audit de securite et de confidentialite
 
 - Revue statique des modules C++ et des actions qui touchent aux fichiers et au Registre.
@@ -66,3 +76,17 @@ Cette revue est statique : aucune compilation ni execution n'a ete effectuee.
 Elle ne constitue pas une certification de securite. Les limites restantes,
 notamment l'absence de rotation du journal et le travail synchrone de l'interface,
 sont detaillees dans SECURITY.md.
+
+## Etapes restantes avant la phase finale
+
+1. Relecture finale des changements V11 sur GitHub et verification de l'arbre du depot.
+2. Preparation de l'environnement Windows avec CMake et un compilateur C++ compatible.
+3. Compilation du programme en un seul executable FixBot.exe.
+4. Correction des erreurs de compilation et nouvelle compilation jusqu'a obtenir un binaire propre.
+5. Tests fonctionnels sur Windows 10 : diagnostics, historique, onglets et actions confirmees.
+6. Tests fonctionnels sur Windows 11 avec les memes controles.
+7. Tests de securite pratiques : permissions standard/admin, fichiers verrouilles, entrees de Registre atypiques, erreurs d'acces et restauration.
+8. Corrections finales, nouvelle compilation et validation du binaire.
+9. Preparation de la livraison : executable, instructions d'utilisation et notes de version.
+
+Aucune de ces operations de compilation ou de test n'a encore ete executee.
