@@ -91,3 +91,13 @@ La compilation et les tests restent reportes a la phase finale.
 La V11 ne constitue pas une validation de fonctionnement : aucun compilateur n'a ete lance,
 aucun executable n'a ete produit et aucun test dynamique n'a ete execute. La phase finale
 doit inclure compilation, tests Windows 10/11 et corrections basees sur les resultats.
+
+## Phase finale - limites de validation
+
+Un workflow GitHub Actions compile maintenant la configuration Release x64 avec MSVC
+sur un runner Windows et archive le fichier FixBot.exe. Un build vert prouvera que le
+projet se compile dans cet environnement, mais pas que toutes les fonctions se comportent
+correctement sur Windows 10/11. Aucun test UI interactif, aucune verification sur un poste
+Windows 10 et aucune verification sur un poste Windows 11 ne sont automatisees a ce stade.
+L'artefact est temporaire (14 jours) et ne doit pas etre considere comme une version publiee
+tant que les tests pratiques ne sont pas termines.
