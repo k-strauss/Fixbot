@@ -1,6 +1,7 @@
 #include "AdviceEngine.h"
 
 #include <cwctype>
+#include <climits>
 #include <sstream>
 #include <string>
 
@@ -102,7 +103,7 @@ namespace FixBot
     {
         std::wostringstream advice;
         unsigned int findings = 0;
-        advice << L"CONSEILS DE FIXBOT - ANALYSE LOCALE\\n\\n";
+        advice << L"CONSEILS DE FIXBOT - ANALYSE LOCALE\n\n";
 
         double diskPercent = 0.0;
         if (ReadPercentage(diskReport, diskPercent))
@@ -113,14 +114,14 @@ namespace FixBot
                 advice << L"[PRIORITE] Disque presque plein (" << diskPercent
                        << L" %). Verifie tes gros fichiers personnels et sauvegarde "
                        << L"ceux que tu souhaites conserver. N'efface pas les fichiers "
-                       << L"systeme manuellement.\\n\\n";
+                       << L"systeme manuellement.\n\n";
             }
             else if (diskPercent >= 85.0)
             {
                 ++findings;
                 advice << L"[A SURVEILLER] Le disque commence a se remplir ("
                        << diskPercent << L" %). Fais le tri de tes fichiers personnels "
-                       << L"et garde une marge d'espace libre.\\n\\n";
+                       << L"et garde une marge d'espace libre.\n\n";
             }
         }
 
@@ -133,14 +134,14 @@ namespace FixBot
                 advice << L"[PRIORITE] La RAM est tres utilisee (" << ramPercent
                        << L" %). Ferme uniquement les applications que tu reconnais "
                        << L"et que tu n'utilises pas. Ne termine pas les processus "
-                       << L"Windows inconnus.\\n\\n";
+                       << L"Windows inconnus.\n\n";
             }
             else if (ramPercent >= 75.0)
             {
                 ++findings;
                 advice << L"[A SURVEILLER] La RAM est assez utilisee (" << ramPercent
                        << L" %). Consulte la liste des applications gourmandes et "
-                       << L"ferme celles dont tu n'as pas besoin.\\n\\n";
+                       << L"ferme celles dont tu n'as pas besoin.\n\n";
             }
         }
 
@@ -148,7 +149,7 @@ namespace FixBot
         {
             advice << L"[RAM] Le classement indique les processus les plus consommateurs. "
                    << L"Une consommation elevee n'est pas forcement anormale : verifie "
-                   << L"le nom et l'utilisation du programme avant de le fermer.\\n\\n";
+                   << L"le nom et l'utilisation du programme avant de le fermer.\n\n";
         }
 
         if (ContainsInsensitive(startupReport, L"Entrees trouvees :"))
@@ -156,14 +157,14 @@ namespace FixBot
             advice << L"[DEMARRAGE] Examine les programmes lances automatiquement. "
                    << L"Desactive seulement ceux que tu identifies et dont tu n'as pas "
                    << L"besoin au demarrage. FixBot ne peut restaurer que les entrees "
-                   << L"qu'il a lui-meme sauvegardees.\\n\\n";
+                   << L"qu'il a lui-meme sauvegardees.\n\n";
         }
 
         if (ContainsInsensitive(driverReport, L"INVENTAIRE DES PILOTES WINDOWS"))
         {
             advice << L"[PILOTES] Compare les versions signalees avec le site officiel "
                    << L"du fabricant uniquement si tu rencontres un probleme. "
-                   << L"Ne mets pas a jour un pilote au hasard.\\n\\n";
+                   << L"Ne mets pas a jour un pilote au hasard.\n\n";
         }
 
         unsigned long long oldTemporaryFiles = 0;
@@ -174,14 +175,14 @@ namespace FixBot
                    << L" fichiers n'ont pas ete modifies depuis au moins sept jours. "
                    << L"Leur age ne garantit pas qu'ils sont inutiles. Ferme tes "
                    << L"applications et examine les consequences avant d'utiliser "
-                   << L"le nettoyage.\\n\\n";
+                   << L"le nettoyage.\n\n";
         }
 
         if (findings == 0)
         {
             advice << L"Aucun seuil de disque ou de RAM necessitant une alerte n'a "
                    << L"ete detecte dans les rapports disponibles. Cela ne garantit "
-                   << L"pas que le PC est exempt de problemes.\\n\\n";
+                   << L"pas que le PC est exempt de problemes.\n\n";
         }
 
         advice << L"IMPORTANT : ces conseils sont generes par des regles locales "
