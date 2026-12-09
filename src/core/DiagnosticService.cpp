@@ -1,11 +1,11 @@
 #include "DiagnosticService.h"
 
-#include "modules/AdviceEngine.h"
-#include "modules/DriverScanner.h"
-#include "modules/HistoryStore.h"
-#include "modules/RamScanner.h"
-#include "modules/StartupScanner.h"
-#include "modules/TempScanner.h"
+#include "../modules/AdviceEngine.h"
+#include "../modules/DriverScanner.h"
+#include "../modules/HistoryStore.h"
+#include "../modules/RamScanner.h"
+#include "../modules/StartupScanner.h"
+#include "../modules/TempScanner.h"
 
 namespace FixBot
 {
