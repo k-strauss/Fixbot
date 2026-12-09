@@ -18,6 +18,7 @@ add_executable(FixBot WIN32
     src/modules/TempScanner.cpp
     src/modules/Repair.cpp
     src/modules/AdviceEngine.cpp
+    src/modules/HistoryStore.cpp
 )
 
 target_compile_definitions(FixBot PRIVATE
