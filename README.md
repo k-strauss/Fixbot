@@ -67,6 +67,19 @@ compilee ni testee sur Windows.
 Le scanner ne couvre pas encore les dossiers de demarrage Windows ni les taches
 planifiees. Cette version n'a pas encore ete compilee ni testee sur Windows.
 
+### Version 4 - Inventaire des pilotes et peripheriques
+
+- Enumeration des peripheriques actuellement presents avec Windows SetupAPI.
+- Affichage prioritaire des cartes graphiques (classe Display).
+- Affichage du nom du peripherique, de sa classe et de son fabricant.
+- Lecture du fournisseur et de la version du pilote lorsqu'ils sont disponibles.
+- Limitation de l'affichage aux 35 premiers peripheriques pour garder une sortie lisible.
+- Fonctionnement en lecture seule : aucun pilote n'est telecharge, installe ou modifie.
+
+Cet inventaire ne garantit pas qu'un pilote est a jour ou optimal. Il ne remplace
+pas la verification des versions sur le site du fabricant. Cette version n'a pas
+encore ete compilee ni testee sur Windows.
+
 ## Compilation
 
 La compilation sera faite uniquement lorsque les fonctionnalites prevues
