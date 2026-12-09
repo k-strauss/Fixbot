@@ -87,7 +87,8 @@ namespace
     {
         DWORD type = 0, bytes = 0;
         if (RegQueryValueExW(key, field, nullptr, &type, nullptr, &bytes) != ERROR_SUCCESS ||
-            type != REG_SZ || bytes < sizeof(wchar_t))
+            type != REG_SZ || bytes < sizeof(wchar_t) ||
+            bytes > 64 * 1024 || (bytes % sizeof(wchar_t)) != 0)
             return false;
         std::vector<wchar_t> buffer(bytes / sizeof(wchar_t) + 1, L'\0');
         if (RegQueryValueExW(key, field, nullptr, &type,
@@ -444,14 +445,15 @@ namespace FixBot
             return L"Aucune sauvegarde FixBot trouvee pour ce nom.";
 
         std::wstring savedName, sourcePath;
-        DWORD type = 0, dataBytes = 0, sourceView = 0;
+        DWORD type = 0, dataBytes = 0, sourceView = 0, dataType = 0;
         const bool metadataOk =
             ReadRegistryString(backup, L"ValueName", savedName) &&
             ReadRegistryString(backup, L"SourceSubKey", sourcePath) &&
             ReadRegistryDword(backup, L"ValueType", type) &&
             ReadRegistryDword(backup, L"SourceView", sourceView) &&
-            RegQueryValueExW(backup, L"ValueData", nullptr, nullptr,
+            RegQueryValueExW(backup, L"ValueData", nullptr, &dataType,
                 nullptr, &dataBytes) == ERROR_SUCCESS &&
+            dataType == REG_BINARY &&
             savedName == valueName &&
             IsAllowedStartupKey(sourcePath) &&
             (sourceView == KEY_WOW64_32KEY || sourceView == KEY_WOW64_64KEY) &&
