@@ -90,3 +90,20 @@ sont detaillees dans SECURITY.md.
 9. Preparation de la livraison : executable, instructions d'utilisation et notes de version.
 
 Aucune de ces operations de compilation ou de test n'a encore ete executee.
+
+## Phase finale - compilation Windows
+
+Le depot contient maintenant un workflow GitHub Actions dans
+`.github/workflows/windows-build.yml`. A chaque push sur `main`, pull request vers
+`main` ou lancement manuel, GitHub configure CMake, compile la cible Release x64
+avec MSVC et publie `FixBot.exe` comme artefact `FixBot-Windows-x64` pendant 14 jours.
+
+Pour recuperer le fichier, ouvrir l'onglet Actions du depot, choisir la derniere execution
+reussie de **Build Windows**, puis telecharger l'artefact **FixBot-Windows-x64**.
+
+Le runtime MSVC est configure en liaison statique afin de reduire les dependances runtime
+a installer a cote de l'executable. Les DLL systeme Windows restent necessaires.
+
+Important : le runner GitHub Windows compile le programme, mais ne remplace pas des essais
+manuels sur des postes Windows 10 et Windows 11. Le projet ne contient pas encore de suite
+de tests fonctionnels automatisee.
