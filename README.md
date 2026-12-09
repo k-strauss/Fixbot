@@ -122,10 +122,8 @@ Cette version n'a pas encore ete compilee ni testee sur Windows.
 - Laisse en place les fichiers verrouilles ou inaccessibles et indique leur nombre.
 - Affiche le nombre de fichiers supprimes et leur taille cumulee.
 
-**Limite restante de V6 :** la desactivation reversible des programmes au
-demarrage n'est pas encore implementee. Elle necessite un mecanisme de sauvegarde
-et de restauration des entrees du Registre, qui sera ajoute avant de considerer
-V6 comme terminee.
+La desactivation reversible du demarrage est ajoutee dans la section V6
+suivante. Les limites de couverture restent indiquees ci-dessous.
 
 Cette extension n'a pas encore ete compilee ni testee sur Windows.
 
@@ -144,3 +142,19 @@ entrees HKLM, les dossiers de demarrage et les taches planifiees ne sont pas
 desactivables par cette fonction.
 
 Cette extension n'a pas encore ete compilee ni testee sur Windows.
+
+### Version 7 - Assistant de conseils local hors ligne
+
+- Ajout du module C++ `AdviceEngine.h/.cpp`.
+- Produit des conseils a partir des rapports deja calcules par les scanners : disque, RAM, processus, demarrage, pilotes et fichiers temporaires.
+- Analyse localement les pourcentages d'occupation du disque et de la RAM et applique des seuils simples d'alerte.
+- Rappelle les precautions avant de fermer un processus, desactiver un programme ou nettoyer des fichiers temporaires.
+- Affiche les conseils dans une nouvelle zone de l'interface apres chaque analyse.
+- Aucun modele distant, aucune connexion reseau et aucun envoi de rapport ne sont necessaires.
+
+Il s'agit volontairement d'un assistant a regles explicites, pas d'un grand modele
+de langage. Il ne comprend pas toutes les pannes possibles et peut ne produire
+aucune alerte si les rapports ne contiennent pas les informations attendues.
+Ses conseils ne remplacent pas un diagnostic complet.
+
+Cette version n'a pas encore ete compilee ni testee sur Windows.
