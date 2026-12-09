@@ -11,6 +11,91 @@
 
 namespace
 {
+
+    const wchar_t* const kStartupRunKeys[] = {
+        L"Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+        L"Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce"
+    };
+    const REGSAM kStartupViews[] = { KEY_WOW64_64KEY, KEY_WOW64_32KEY };
+
+    std::wstring EncodeRegistryName(const std::wstring& value)
+    {
+        static const wchar_t digits[] = L"0123456789ABCDEF";
+        std::wstring result;
+        for (wchar_t ch : value)
+        {
+            const unsigned int code = static_cast<unsigned int>(ch);
+            result.push_back(digits[(code >> 12) & 15]);
+            result.push_back(digits[(code >> 8) & 15]);
+            result.push_back(digits[(code >> 4) & 15]);
+            result.push_back(digits[code & 15]);
+        }
+        return result;
+    }
+
+    struct StartupMatch
+    {
+        std::wstring subKey;
+        REGSAM view = 0;
+        DWORD type = 0;
+        std::vector<BYTE> data;
+    };
+
+    unsigned int FindStartupMatches(const std::wstring& name, StartupMatch& found)
+    {
+        unsigned int count = 0;
+        for (REGSAM view : kStartupViews)
+        {
+            for (const wchar_t* subKey : kStartupRunKeys)
+            {
+                HKEY key = nullptr;
+                if (RegOpenKeyExW(HKEY_CURRENT_USER, subKey, 0,
+                        KEY_QUERY_VALUE | view, &key) != ERROR_SUCCESS)
+                    continue;
+                DWORD type = 0, bytes = 0;
+                if (RegQueryValueExW(key, name.c_str(), nullptr, &type,
+                        nullptr, &bytes) == ERROR_SUCCESS &&
+                    (type == REG_SZ || type == REG_EXPAND_SZ) &&
+                    bytes >= sizeof(wchar_t))
+                {
+                    std::vector<BYTE> raw(bytes);
+                    DWORD actual = bytes, actualType = 0;
+                    if (RegQueryValueExW(key, name.c_str(), nullptr, &actualType,
+                            raw.data(), &actual) == ERROR_SUCCESS)
+                    {
+                        ++count;
+                        found.subKey = subKey;
+                        found.view = view;
+                        found.type = actualType;
+                        raw.resize(actual);
+                        found.data = std::move(raw);
+                    }
+                }
+                RegCloseKey(key);
+            }
+        }
+        return count;
+    }
+
+    std::wstring StartupBackupPath(const std::wstring& name)
+    {
+        return L"Software\\FixBot\\DisabledStartup\\" + EncodeRegistryName(name);
+    }
+
+    bool ReadRegistryString(HKEY key, const wchar_t* field, std::wstring& value)
+    {
+        DWORD type = 0, bytes = 0;
+        if (RegQueryValueExW(key, field, nullptr, &type, nullptr, &bytes) != ERROR_SUCCESS ||
+            type != REG_SZ || bytes < sizeof(wchar_t))
+            return false;
+        std::vector<wchar_t> buffer(bytes / sizeof(wchar_t) + 1, L'\0');
+        if (RegQueryValueExW(key, field, nullptr, &type,
+                reinterpret_cast<BYTE*>(buffer.data()), &bytes) != ERROR_SUCCESS)
+            return false;
+        value.assign(buffer.data());
+        return true;
+    }
+
     struct CleanupTotals
     {
         unsigned long long deletedFiles = 0;
@@ -208,4 +293,122 @@ namespace FixBot
                << L"les liens/jonctions sont ignores.";
         return output.str();
     }
+
+    std::wstring DisableCurrentUserStartupEntry(const std::wstring& valueName)
+    {
+        if (valueName.empty())
+            return L"Indique le nom exact de l'entree.";
+        StartupMatch match;
+        const unsigned int matches = FindStartupMatches(valueName, match);
+        if (matches == 0)
+            return L"Entree introuvable ou type non pris en charge. Aucune modification.";
+        if (matches > 1)
+            return L"Plusieurs entrees correspondent a ce nom. Aucune modification pour eviter de desactiver la mauvaise entree.";
+
+        const std::wstring backupPath = StartupBackupPath(valueName);
+        HKEY backup = nullptr;
+        if (RegCreateKeyExW(HKEY_CURRENT_USER, backupPath.c_str(), 0, nullptr,
+                REG_OPTION_NON_VOLATILE, KEY_QUERY_VALUE | KEY_SET_VALUE,
+                nullptr, &backup, nullptr) != ERROR_SUCCESS)
+            return L"Impossible de creer la sauvegarde. L'entree originale est conservee.";
+        if (RegQueryValueExW(backup, L"SourceSubKey", nullptr, nullptr,
+                nullptr, nullptr) == ERROR_SUCCESS)
+        {
+            RegCloseKey(backup);
+            return L"Une sauvegarde existe deja pour ce nom. Aucune modification.";
+        }
+
+        const DWORD savedType = match.type;
+        const DWORD nameBytes = static_cast<DWORD>((valueName.size() + 1) * sizeof(wchar_t));
+        const DWORD pathBytes = static_cast<DWORD>((match.subKey.size() + 1) * sizeof(wchar_t));
+        const bool saved =
+            RegSetValueExW(backup, L"ValueName", 0, REG_SZ,
+                reinterpret_cast<const BYTE*>(valueName.c_str()), nameBytes) == ERROR_SUCCESS &&
+            RegSetValueExW(backup, L"SourceSubKey", 0, REG_SZ,
+                reinterpret_cast<const BYTE*>(match.subKey.c_str()), pathBytes) == ERROR_SUCCESS &&
+            RegSetValueExW(backup, L"ValueType", 0, REG_DWORD,
+                reinterpret_cast<const BYTE*>(&savedType), sizeof(savedType)) == ERROR_SUCCESS &&
+            RegSetValueExW(backup, L"ValueData", 0, REG_BINARY,
+                match.data.data(), static_cast<DWORD>(match.data.size())) == ERROR_SUCCESS;
+        if (!saved)
+        {
+            RegCloseKey(backup);
+            RegDeleteTreeW(HKEY_CURRENT_USER, backupPath.c_str());
+            return L"Echec de sauvegarde. L'entree originale n'a pas ete modifiee.";
+        }
+        RegFlushKey(backup);
+        RegCloseKey(backup);
+
+        HKEY original = nullptr;
+        if (RegOpenKeyExW(HKEY_CURRENT_USER, match.subKey.c_str(), 0,
+                KEY_SET_VALUE | match.view, &original) != ERROR_SUCCESS)
+        {
+            RegDeleteTreeW(HKEY_CURRENT_USER, backupPath.c_str());
+            return L"Impossible d'ouvrir l'entree originale. Elle est conservee.";
+        }
+        const LSTATUS deleted = RegDeleteValueW(original, valueName.c_str());
+        RegCloseKey(original);
+        if (deleted != ERROR_SUCCESS)
+        {
+            RegDeleteTreeW(HKEY_CURRENT_USER, backupPath.c_str());
+            return L"Echec de desactivation. L'entree originale est conservee.";
+        }
+        return L"Entree desactivee pour le profil Windows actuel. Sauvegarde FixBot conservee pour restauration.";
+    }
+
+    std::wstring RestoreCurrentUserStartupEntry(const std::wstring& valueName)
+    {
+        if (valueName.empty())
+            return L"Indique le nom exact de l'entree a restaurer.";
+        const std::wstring backupPath = StartupBackupPath(valueName);
+        HKEY backup = nullptr;
+        if (RegOpenKeyExW(HKEY_CURRENT_USER, backupPath.c_str(), 0,
+                KEY_QUERY_VALUE, &backup) != ERROR_SUCCESS)
+            return L"Aucune sauvegarde FixBot trouvee pour ce nom.";
+
+        std::wstring savedName, sourcePath;
+        DWORD type = 0, typeBytes = sizeof(type), dataBytes = 0;
+        const bool metadataOk =
+            ReadRegistryString(backup, L"ValueName", savedName) &&
+            ReadRegistryString(backup, L"SourceSubKey", sourcePath) &&
+            RegQueryValueExW(backup, L"ValueType", nullptr, nullptr,
+                reinterpret_cast<BYTE*>(&type), &typeBytes) == ERROR_SUCCESS &&
+            RegQueryValueExW(backup, L"ValueData", nullptr, nullptr,
+                nullptr, &dataBytes) == ERROR_SUCCESS &&
+            (type == REG_SZ || type == REG_EXPAND_SZ);
+        if (!metadataOk)
+        {
+            RegCloseKey(backup);
+            return L"Sauvegarde incomplete ou invalide. Elle est conservee.";
+        }
+        std::vector<BYTE> data(dataBytes);
+        if (RegQueryValueExW(backup, L"ValueData", nullptr, nullptr,
+                data.data(), &dataBytes) != ERROR_SUCCESS)
+        {
+            RegCloseKey(backup);
+            return L"Impossible de lire la sauvegarde.";
+        }
+        RegCloseKey(backup);
+
+        HKEY destination = nullptr;
+        if (RegCreateKeyExW(HKEY_CURRENT_USER, sourcePath.c_str(), 0, nullptr,
+                REG_OPTION_NON_VOLATILE, KEY_QUERY_VALUE | KEY_SET_VALUE,
+                nullptr, &destination, nullptr) != ERROR_SUCCESS)
+            return L"Impossible d'ouvrir l'emplacement d'origine.";
+        if (RegQueryValueExW(destination, savedName.c_str(), nullptr,
+                nullptr, nullptr, nullptr) == ERROR_SUCCESS)
+        {
+            RegCloseKey(destination);
+            return L"Une entree de ce nom existe deja. Elle n'a pas ete ecrasee; la sauvegarde est conservee.";
+        }
+        const LSTATUS restored = RegSetValueExW(destination, savedName.c_str(),
+            0, type, data.data(), dataBytes);
+        RegCloseKey(destination);
+        if (restored != ERROR_SUCCESS)
+            return L"Echec de restauration. La sauvegarde est conservee.";
+        if (RegDeleteTreeW(HKEY_CURRENT_USER, backupPath.c_str()) != ERROR_SUCCESS)
+            return L"Entree restauree, mais la sauvegarde FixBot n'a pas pu etre nettoyee.";
+        return L"Entree restauree dans son emplacement de demarrage d'origine.";
+    }
+
 }
