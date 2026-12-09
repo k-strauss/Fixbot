@@ -133,3 +133,60 @@ Le journal MSBuild indique 0 avertissement et 0 erreur. L'artefact contient un s
 La compilation est donc validee dans le runner Windows Server 2025. Les tests fonctionnels
 interactifs sur des machines Windows 10 et Windows 11 restent a effectuer avant une diffusion
 publique definitive.
+
+
+## Architecture - phase 1 : fondations du coeur applicatif
+
+La premiere etape de modernisation de l'architecture est ajoutee sur la branche
+`main`, sans retirer ni remplacer l'interface Win32 actuelle ni les modules
+existants.
+
+Nouveaux elements :
+- `src/core/DiagnosticReport.h` : structure commune qui regroupe les rapports
+  disque, RAM, processus, demarrage, pilotes, fichiers temporaires et conseils.
+- `src/core/DiagnosticService.h/.cpp` : service central qui orchestre les
+  scanners existants, produit les conseils locaux et enregistre le resume dans
+  l'historique.
+- `docs/ARCHITECTURE.md` : principes, architecture cible, frontieres UI/coeur
+  et regles de migration.
+- `CMakeLists.txt` : ajout de `DiagnosticService.cpp` a la compilation.
+
+Cette couche est une fondation compilee avec le projet, mais elle n'est pas
+encore branchee a la fenetre actuelle : `main.cpp` conserve son fonctionnement
+historique pour eviter une migration UI prematuree. Le rapport disque est
+encore fourni par l'appelant ; son extraction est planifiee.
+
+La cible d'interface proposee est WinUI 3 + XAML + C++/WinRT. Le choix final de
+version du Windows App SDK, de packaging et de compatibilite Windows 10 doit
+etre valide avant de migrer la fenetre. XAML sert a la presentation ; les
+traitements et modules restent en C++.
+
+### Etapes restantes avant la phase finale de modernisation
+
+1. **Phase 2 - couche systeme et contrats** : extraire les informations disque
+   de `main.cpp`, definir des resultats d'operation structures et uniformiser
+   les erreurs.
+2. **Phase 3 - execution asynchrone** : sortir les scans et actions longues du
+   thread UI, avec annulation et etat de progression sans perdre les confirmations.
+3. **Phase 4 - integration progressive de l'interface WinUI 3** : ajouter le
+   Windows App SDK, la fenetre et la navigation, tout en gardant l'ancienne UI
+   comme solution de repli pendant la transition.
+4. **Phase 5 - tableau de bord** : presenter disque, RAM, processus et etat
+   general dans des cartes et indicateurs accessibles.
+5. **Phase 6 - pages de diagnostic** : migrer demarrage, pilotes et fichiers
+   temporaires avec details, filtres et etats de chargement.
+6. **Phase 7 - centre de reparations** : migrer les actions existantes sans
+   changer leurs protections, confirmations ni limites.
+7. **Phase 8 - assistant et historique** : migrer les conseils et l'historique,
+   avec recherche et details des evenements.
+8. **Phase 9 - style et accessibilite** : themes clair/sombre, icones, adaptation
+   aux tailles de fenetre, navigation clavier et animations discretes.
+9. **Phase 10 - validation de compatibilite** : compiler et tester les parcours
+   sur Windows 10 et 11, permissions standard/admin, erreurs d'acces et actions.
+10. **Phase finale - stabilisation et livraison** : corriger les retours, refaire
+    une compilation Release propre, valider l'artefact, documenter l'installation
+    et preparer la version livrable.
+
+Les phases 2 a 10 et la phase finale ne sont pas encore realisees. La compilation
+CI precedente concerne le code anterieur a cette fondation ; le nouveau commit
+doit passer le workflow Windows avant de considerer cette etape validee.
