@@ -42,7 +42,16 @@ rester utilisables sans connexion Internet.
 - Lecture de la RAM totale, utilisee et disponible.
 - Messages simples en francais selon le niveau d'occupation.
 
-Cette version est une premiere base de developpement. Elle n'a pas encore ete
+### Version 2 - Analyse avancee de la RAM
+
+- Liste les processus Windows avec l'API Tool Help.
+- Mesure la memoire residente de chaque processus accessible avec PSAPI.
+- Classe les programmes du plus gourmand au moins gourmand.
+- Affiche les huit premiers programmes, leur nom, leur PID et leur consommation.
+- Signale les processus proteges ou inaccessibles au lieu de pretendre les avoir mesures.
+- Affiche une note expliquant que la memoire residente des processus ne s'additionne pas necessairement a la RAM totale.
+
+Cette version est une base de developpement. Elle n'a pas encore ete
 compilee ni testee sur Windows.
 
 ## Compilation
