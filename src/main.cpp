@@ -9,6 +9,7 @@
 #include "modules/RamScanner.h"
 #include "modules/StartupScanner.h"
 #include "modules/DriverScanner.h"
+#include "modules/TempScanner.h"
 
 namespace
 {
@@ -20,6 +21,7 @@ namespace
     HWND g_processText = nullptr;
     HWND g_startupText = nullptr;
     HWND g_driverText = nullptr;
+    HWND g_tempText = nullptr;
 
     std::wstring FormatGB(unsigned long long bytes)
     {
@@ -121,12 +123,15 @@ namespace
             FixBot::GetStartupPrograms();
         const std::wstring driverInformation =
             FixBot::GetDriverInformation();
+        const std::wstring tempInformation =
+            FixBot::GetTemporaryFilesInformation();
 
         SetWindowTextW(g_diskText, diskInformation.c_str());
         SetWindowTextW(g_ramText, ramInformation.c_str());
         SetWindowTextW(g_processText, processInformation.c_str());
         SetWindowTextW(g_startupText, startupInformation.c_str());
         SetWindowTextW(g_driverText, driverInformation.c_str());
+        SetWindowTextW(g_tempText, tempInformation.c_str());
         SetWindowTextW(g_statusText, L"Analyse terminee !");
     }
 
@@ -208,11 +213,20 @@ namespace
             );
             SetControlFont(g_driverText, font);
 
+            g_tempText = CreateWindowW(
+                L"STATIC",
+                L"L'analyse des fichiers temporaires apparaitra ici.",
+                WS_CHILD | WS_VISIBLE | SS_LEFT,
+                25, 1090, 700, 300,
+                hwnd, nullptr, nullptr, nullptr
+            );
+            SetControlFont(g_tempText, font);
+
             HWND scanButton = CreateWindowW(
                 L"BUTTON",
                 L"Scanner mon PC",
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
-                25, 1090, 200, 45,
+                25, 1410, 200, 45,
                 hwnd,
                 reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_SCAN_BUTTON)),
                 nullptr,
@@ -224,7 +238,7 @@ namespace
                 L"STATIC",
                 L"FixBot est pret.",
                 WS_CHILD | WS_VISIBLE | SS_LEFT,
-                245, 1100, 450, 30,
+                245, 1420, 450, 30,
                 hwnd, nullptr, nullptr, nullptr
             );
             SetControlFont(g_statusText, font);
@@ -285,7 +299,7 @@ int WINAPI wWinMain(
         CW_USEDEFAULT,
         CW_USEDEFAULT,
         780,
-        1210,
+        1530,
         nullptr,
         nullptr,
         hInstance,
