@@ -101,3 +101,15 @@ correctement sur Windows 10/11. Aucun test UI interactif, aucune verification su
 Windows 10 et aucune verification sur un poste Windows 11 ne sont automatisees a ce stade.
 L'artefact est temporaire (14 jours) et ne doit pas etre considere comme une version publiee
 tant que les tests pratiques ne sont pas termines.
+
+
+## Resultat de la premiere compilation automatisee
+
+La configuration CMake/MSVC sur un runner Windows Server 2025 a reussi. La compilation a
+echoue sur des acces incorrects aux membres FILETIME dans TempScanner.cpp et Repair.cpp ;
+les membres ont ete remplaces par dwLowDateTime et dwHighDateTime. Le controle a aussi releve
+des definitions UNICODE redondantes dans main.cpp, depuis retirees.
+
+Cette premiere execution n'a pas produit d'executable. Les corrections sont poussees sur main,
+mais elles ne sont pas encore confirmees par une nouvelle compilation. Le runner utilise Windows
+Server 2025 : ce resultat ne remplace pas des tests sur Windows 10 et Windows 11 de bureau.
