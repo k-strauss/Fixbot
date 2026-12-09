@@ -1,0 +1,41 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Configurer CMake
+        run: cmake -S . -B build -A x64
+
+      - name: Compiler FixBot en Release
+        run: cmake --build build --config Release --parallel
+
+      - name: Verifier la presence de l'executable
+        shell: pwsh
+        run: |
+          $exe = "build/Release/FixBot.exe"
+          if (!(Test-Path $exe)) {
+            throw "FixBot.exe n'a pas ete genere."
+          }
+          Get-Item $exe | Format-List FullName, Length, LastWriteTime
+
+      - name: Publier l'executable comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FixBot-Windows-x64
+          path: build/Release/FixBot.exe
+          if-no-files-found: error
+          retention-days: 14
