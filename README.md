@@ -107,3 +107,16 @@ a installer a cote de l'executable. Les DLL systeme Windows restent necessaires.
 Important : le runner GitHub Windows compile le programme, mais ne remplace pas des essais
 manuels sur des postes Windows 10 et Windows 11. Le projet ne contient pas encore de suite
 de tests fonctionnels automatisee.
+
+
+### Premier resultat de compilation (CI)
+
+La premiere execution MSVC a confirme que CMake configure correctement le projet, puis a
+revele deux erreurs dans la conversion de FILETIME (les membres corrects de FILETIME sont
+dwLowDateTime et dwHighDateTime). Ces erreurs ont ete corrigees dans TempScanner.cpp et
+Repair.cpp. Les definitions UNICODE redondantes ont egalement ete retirees de main.cpp.
+
+Le premier build etait donc en echec et aucun FixBot.exe n'a ete publie. Le code corrige est
+sur main, mais une nouvelle execution CI sur ce dernier commit reste necessaire pour confirmer
+la compilation et produire l'artefact. Les essais interactifs sur Windows 10 et 11 restent aussi
+a faire.
