@@ -78,7 +78,7 @@ LRESULT CALLBACK WndProc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
   TCITEMW ti={};ti.mask=TCIF_TEXT;wchar_t a[]=L"Diagnostic",b[]=L"Reparations",c[]=L"Conseils et historique";ti.pszText=a;TabCtrl_InsertItem(g_tabs,0,&ti);ti.pszText=b;TabCtrl_InsertItem(g_tabs,1,&ti);ti.pszText=c;TabCtrl_InsertItem(g_tabs,2,&ti);
   g_diagnosticPage=CreateWindowW(L"FixBotPage",L"",WS_CHILD|WS_VISIBLE,34,128,910,565,hwnd,nullptr,GetModuleHandleW(nullptr),nullptr);
   g_actionsPage=CreateWindowW(L"FixBotPage",L"",WS_CHILD,34,128,910,565,hwnd,nullptr,GetModuleHandleW(nullptr),nullptr);
-  g_assistantPage=CreateWindowW(L"STATIC",L"",WS_CHILD,34,128,910,565,hwnd,nullptr,nullptr,nullptr);
+  g_assistantPage=CreateWindowW(L"FixBotPage",L"",WS_CHILD,34,128,910,565,hwnd,nullptr,GetModuleHandleW(nullptr),nullptr);
   g_report=Edit(g_diagnosticPage,8,8,890,540);
   Label(g_actionsPage,L"Actions disponibles - lis les avertissements et confirme chaque operation.",8,8,880,28);
   Button(g_actionsPage,L"Vider la Corbeille",ID_EMPTY_BIN,8,48,190,36);
