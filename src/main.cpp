@@ -10,10 +10,12 @@
 #include "modules/StartupScanner.h"
 #include "modules/DriverScanner.h"
 #include "modules/TempScanner.h"
+#include "modules/Repair.h"
 
 namespace
 {
     constexpr int ID_SCAN_BUTTON = 1001;
+    constexpr int ID_EMPTY_RECYCLE_BIN_BUTTON = 1002;
 
     HWND g_diskText = nullptr;
     HWND g_ramText = nullptr;
@@ -243,6 +245,15 @@ namespace
             );
             SetControlFont(g_statusText, font);
 
+            HWND repairButton = CreateWindowW(
+                L"BUTTON", L"Vider la Corbeille",
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+                25, 1470, 200, 45, hwnd,
+                reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_EMPTY_RECYCLE_BIN_BUTTON)),
+                nullptr, nullptr
+            );
+            SetControlFont(repairButton, font);
+
             return 0;
         }
 
@@ -252,6 +263,27 @@ namespace
                 ScanComputer();
                 return 0;
             }
+
+            if (LOWORD(wParam) == ID_EMPTY_RECYCLE_BIN_BUTTON)
+            {
+                const int answer = MessageBoxW(
+                    hwnd,
+                    L"Cette action va vider la Corbeille Windows. "
+                    L"Les elements qu'elle contient ne pourront plus etre "
+                    L"restaures depuis la Corbeille.\n\nContinuer ?",
+                    L"Confirmer le vidage de la Corbeille",
+                    MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2
+                );
+                if (answer == IDYES)
+                {
+                    const std::wstring result = FixBot::EmptyRecycleBin();
+                    const bool failed = result.find(L"Impossible") == 0;
+                    MessageBoxW(hwnd, result.c_str(), L"FixBot",
+                        MB_OK | (failed ? MB_ICONERROR : MB_ICONINFORMATION));
+                }
+                return 0;
+            }
+
             break;
 
         case WM_DESTROY:
@@ -299,7 +331,7 @@ int WINAPI wWinMain(
         CW_USEDEFAULT,
         CW_USEDEFAULT,
         780,
-        1530,
+        1650,
         nullptr,
         nullptr,
         hInstance,
