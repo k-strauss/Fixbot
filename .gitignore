@@ -1,0 +1,26 @@
+# CMake / build output
+build/
+cmake-build-*/
+out/
+
+# Visual Studio
+.vs/
+*.sln
+*.vcxproj
+*.vcxproj.user
+
+# Compiled files
+*.exe
+*.dll
+*.obj
+*.pdb
+*.ilk
+*.lib
+
+# Temporary and log files
+*.tmp
+*.log
+
+# Operating system files
+Thumbs.db
+.DS_Store
