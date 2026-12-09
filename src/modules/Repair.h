@@ -10,4 +10,6 @@ namespace FixBot
 
     // Supprime uniquement les fichiers temporaires vieux d’au moins sept jours.
     std::wstring CleanOldTemporaryFiles();
+    std::wstring DisableCurrentUserStartupEntry(const std::wstring& valueName);
+    std::wstring RestoreCurrentUserStartupEntry(const std::wstring& valueName);
 }
