@@ -158,3 +158,22 @@ aucune alerte si les rapports ne contiennent pas les informations attendues.
 Ses conseils ne remplacent pas un diagnostic complet.
 
 Cette version n'a pas encore ete compilee ni testee sur Windows.
+
+### Version 8 - Historique local
+
+- Ajout du module C++ `HistoryStore.h/.cpp`.
+- Enregistre localement chaque analyse et les resultats des actions de reparation lancees depuis l'interface.
+- Ajoute un bouton « Afficher l'historique local » qui affiche les 25 derniers evenements.
+- Stocke le journal dans `%LOCALAPPDATA%\\FixBot\\history.log`, au format UTF-16.
+- Cree le dossier de l'application si necessaire et verifie les erreurs d'ouverture/ecriture.
+- Vide les champs de tabulations et retours a la ligne pour garder un evenement par ligne.
+- Aucune synchronisation, connexion reseau ou transmission de donnees.
+
+Le journal est conserve sur le profil Windows courant. Il peut contenir des
+informations issues des rapports de diagnostic ; l'utilisateur doit donc
+proteger son compte Windows et peut supprimer le fichier local s'il souhaite
+effacer cet historique. La lecture refuse les fichiers invalides ou superieurs
+a 8 Mio. La vue actuelle affiche les 25 derniers evenements et l'interface
+sera amelioree lors de V9.
+
+Cette version n'a pas encore ete compilee ni testee sur Windows.
