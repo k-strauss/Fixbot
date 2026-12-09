@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(FixBot WIN32
     src/main.cpp
+    src/modules/RamScanner.cpp
 )
 
 target_compile_definitions(FixBot PRIVATE
@@ -27,4 +28,5 @@ endif()
 
 target_link_libraries(FixBot PRIVATE
     user32
+    psapi
 )
