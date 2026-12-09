@@ -339,8 +339,13 @@ namespace FixBot
             RegDeleteTreeW(HKEY_CURRENT_USER, backupPath.c_str());
             return L"Echec de sauvegarde. L'entree originale n'a pas ete modifiee.";
         }
-        RegFlushKey(backup);
+        const LSTATUS flushResult = RegFlushKey(backup);
         RegCloseKey(backup);
+        if (flushResult != ERROR_SUCCESS)
+        {
+            RegDeleteTreeW(HKEY_CURRENT_USER, backupPath.c_str());
+            return L"Impossible de confirmer l'ecriture de la sauvegarde. L'entree originale est conservee.";
+        }
 
         HKEY original = nullptr;
         if (RegOpenKeyExW(HKEY_CURRENT_USER, match.subKey.c_str(), 0,
