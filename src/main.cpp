@@ -61,6 +61,13 @@ void StartupAction(HWND hwnd,bool disable) {
  auto result=disable?FixBot::DisableCurrentUserStartupEntry(name):FixBot::RestoreCurrentUserStartupEntry(name);
  FixBot::SaveHistoryEntry(disable?L"Desactivation demarrage":L"Restauration demarrage",name+L" : "+result);SetWindowTextW(g_actionResult,result.c_str());
 }
+LRESULT CALLBACK PageProcedure(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
+ if(msg==WM_COMMAND || msg==WM_NOTIFY) {
+  SendMessageW(GetParent(hwnd),msg,wp,lp);
+  return 0;
+ }
+ return DefWindowProcW(hwnd,msg,wp,lp);
+}
 LRESULT CALLBACK WndProc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
  switch(msg) {
  case WM_CREATE: {
@@ -69,8 +76,8 @@ LRESULT CALLBACK WndProc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
   g_status=Label(hwnd,L"FixBot est pret. Lance une analyse pour commencer.",190,56,740,24);
   g_tabs=CreateWindowW(WC_TABCONTROLW,L"",WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS,20,92,940,620,hwnd,reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_TABS)),GetModuleHandleW(nullptr),nullptr);Font(g_tabs);
   TCITEMW ti={};ti.mask=TCIF_TEXT;wchar_t a[]=L"Diagnostic",b[]=L"Reparations",c[]=L"Conseils et historique";ti.pszText=a;TabCtrl_InsertItem(g_tabs,0,&ti);ti.pszText=b;TabCtrl_InsertItem(g_tabs,1,&ti);ti.pszText=c;TabCtrl_InsertItem(g_tabs,2,&ti);
-  g_diagnosticPage=CreateWindowW(L"STATIC",L"",WS_CHILD|WS_VISIBLE,34,128,910,565,hwnd,nullptr,nullptr,nullptr);
-  g_actionsPage=CreateWindowW(L"STATIC",L"",WS_CHILD,34,128,910,565,hwnd,nullptr,nullptr,nullptr);
+  g_diagnosticPage=CreateWindowW(L"FixBotPage",L"",WS_CHILD|WS_VISIBLE,34,128,910,565,hwnd,nullptr,GetModuleHandleW(nullptr),nullptr);
+  g_actionsPage=CreateWindowW(L"FixBotPage",L"",WS_CHILD,34,128,910,565,hwnd,nullptr,GetModuleHandleW(nullptr),nullptr);
   g_assistantPage=CreateWindowW(L"STATIC",L"",WS_CHILD,34,128,910,565,hwnd,nullptr,nullptr,nullptr);
   g_report=Edit(g_diagnosticPage,8,8,890,540);
   Label(g_actionsPage,L"Actions disponibles - lis les avertissements et confirme chaque operation.",8,8,880,28);
@@ -101,6 +108,9 @@ LRESULT CALLBACK WndProc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
 }
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show) {
  INITCOMMONCONTROLSEX cc={};cc.dwSize=sizeof(cc);cc.dwICC=ICC_TAB_CLASSES;InitCommonControlsEx(&cc);
+ constexpr wchar_t PAGE_CLASS[]=L"FixBotPage";
+ WNDCLASSEXW pageClass={};pageClass.cbSize=sizeof(pageClass);pageClass.lpfnWndProc=PageProcedure;pageClass.hInstance=instance;pageClass.lpszClassName=PAGE_CLASS;pageClass.hbrBackground=reinterpret_cast<HBRUSH>(COLOR_WINDOW+1);
+ if(!RegisterClassExW(&pageClass)){MessageBoxW(nullptr,L"Impossible de creer les onglets FixBot.",L"Erreur",MB_OK|MB_ICONERROR);return 1;}
  constexpr wchar_t CLASS_NAME[]=L"FixBotWindow";WNDCLASSEXW wc={};wc.cbSize=sizeof(wc);wc.lpfnWndProc=WndProc;wc.hInstance=instance;wc.lpszClassName=CLASS_NAME;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.hbrBackground=reinterpret_cast<HBRUSH>(COLOR_WINDOW+1);
  if(!RegisterClassExW(&wc)){MessageBoxW(nullptr,L"Impossible de creer la fenetre FixBot.",L"Erreur",MB_OK|MB_ICONERROR);return 1;}
  HWND hwnd=CreateWindowExW(0,CLASS_NAME,L"FixBot - Assistant PC",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,1000,780,nullptr,nullptr,instance,nullptr);
