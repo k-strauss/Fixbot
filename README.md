@@ -94,3 +94,8 @@ La page Diagnostics WinUI presente maintenant les resultats dans des rubriques s
 ## Etape 7 : centre de reparations WinUI
 
 La page Reparations est maintenant reliee aux actions C++ existantes : vider la Corbeille, nettoyer les fichiers temporaires eligibles et desactiver/restaurer une entree exacte du demarrage du profil Windows actuel. Chaque action affiche une confirmation explicite, puis s'execute dans un thread de travail afin de ne pas bloquer l'interface. Le resultat de l'action et l'etat de son enregistrement dans l'historique local sont presentes separement. Les protections existantes sont conservees : nettoyage limite aux fichiers directement dans les dossiers temporaires et ages d'au moins sept jours, sauvegarde avant desactivation du demarrage et refus d'ecraser une entree lors d'une restauration. Le projet WinUI reference maintenant le controleur et le module de reparation. Aucun build ni test n'a ete lance ; la compilation reste reservee a la phase finale.
+
+
+## Etape 8 : conseils locaux et historique WinUI
+
+La page Conseils et historique est maintenant reliee aux services C++ existants. Le bouton d'actualisation des conseils lance une nouvelle analyse locale en arriere-plan et presente les recommandations issues de l'engine a regles ; le bouton d'historique lit les 25 evenements les plus recents du journal local. L'analyse conserve le comportement existant qui enregistre le rapport dans l'historique. La page affiche separement le statut et avertit si l'enregistrement de l'analyse echoue. Aucun service distant, modele en ligne ou transmission reseau n'est ajoute. Le controleur est reference dans le projet WinUI. Aucun build ni test n'a ete lance ; la compilation reste reservee a la phase finale.
