@@ -6,6 +6,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 #include "core/DiagnosticService.h"
 #include "modules/Repair.h"
