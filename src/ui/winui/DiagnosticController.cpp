@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "DiagnosticController.h"
 
-#include "../core/DiagnosticService.h"
+#include "../../core/DiagnosticService.h"
 
 #include <atomic>
 #include <mutex>
