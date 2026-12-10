@@ -98,3 +98,6 @@ inattendues sont portées par `DiagnosticReport::error` et non plus mélangées
 au texte des conseils. La page affiche ces erreurs dans une section dédiée et
 rétablit son état de commande si le démarrage est refusé. Vérification statique
 uniquement ; la compilation reste réservée à la phase finale.
+
+
+La page Diagnostic rétablit maintenant son état visuel aussi lorsqu'une exception inattendue (autre qu'une erreur C++/WinRT) survient au démarrage. Aucun build n'a été exécuté ; la validation est reportée à la phase finale.
