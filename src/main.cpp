@@ -26,6 +26,7 @@ std::mutex g_resultMutex;
 std::unique_ptr<FixBot::DiagnosticReport> g_completedReport;
 std::thread g_repairThread;
 std::wstring g_repairResult;
+bool g_repairHistorySaved=false;
 
 void Font(HWND h){if(h&&g_font)SendMessageW(h,WM_SETFONT,reinterpret_cast<WPARAM>(g_font),TRUE);}
 HWND Label(HWND p,const wchar_t*t,int x,int y,int w,int h){HWND c=CreateWindowW(L"STATIC",t,WS_CHILD|WS_VISIBLE,x,y,w,h,p,nullptr,nullptr,nullptr);Font(c);return c;}
@@ -80,8 +81,10 @@ void StartRepair(HWND hwnd,const std::wstring& label,std::function<std::wstring(
   std::wstring result;
   try { result=operation(); }
   catch(...) { result=L"Une erreur inattendue a interrompu l'action. Verifie l'etat du systeme avant de recommencer."; }
-  FixBot::SaveHistoryEntry(label,result);
-  { std::lock_guard<std::mutex> lock(g_resultMutex); g_repairResult=std::move(result); }
+  bool historySaved=false;
+  try { historySaved=FixBot::SaveHistoryEntry(label,result); }
+  catch(...) { historySaved=false; }
+  { std::lock_guard<std::mutex> lock(g_resultMutex); g_repairResult=std::move(result); g_repairHistorySaved=historySaved; }
   PostMessageW(hwnd,WM_APP_REPAIR_COMPLETE,0,0);
  });
 }
@@ -143,8 +146,10 @@ LRESULT CALLBACK WndProc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
  }
  case WM_APP_REPAIR_COMPLETE:{
   if(g_repairThread.joinable())g_repairThread.join();
-  std::wstring result;{std::lock_guard<std::mutex> lock(g_resultMutex);result=std::move(g_repairResult);}
-  SetWindowTextW(g_actionResult,result.c_str());SetWindowTextW(g_status,L"Action terminee. Consulte le resultat dans l'onglet Reparations.");
+  std::wstring result; bool historySaved=false;
+  {std::lock_guard<std::mutex> lock(g_resultMutex);result=std::move(g_repairResult);historySaved=g_repairHistorySaved;}
+  SetWindowTextW(g_actionResult,result.c_str());
+  SetWindowTextW(g_status,historySaved?L"Action terminee. Resultat ajoute a l'historique local.":L"Action terminee, mais impossible d'enregistrer le resultat dans l'historique local.");
   EnableWindow(g_scanButton,TRUE);return 0;
  }
  case WM_NOTIFY: {auto*h=reinterpret_cast<NMHDR*>(lp);if(h->idFrom==ID_TABS&&h->code==TCN_SELCHANGE){SelectPage(TabCtrl_GetCurSel(g_tabs));return 0;}break;}
