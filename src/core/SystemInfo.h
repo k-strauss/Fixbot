@@ -9,6 +9,10 @@ namespace FixBot
     {
         OperationResult operation;
         std::wstring report;
+        unsigned long long totalBytes = 0;
+        unsigned long long usedBytes = 0;
+        unsigned long long freeBytes = 0;
+        double usagePercent = 0.0;
     };
 
     // Lit l'espace du volume contenant le dossier Windows.
