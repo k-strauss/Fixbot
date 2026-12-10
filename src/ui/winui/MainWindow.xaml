@@ -13,7 +13,7 @@
             SelectionChanged="MainNavigation_SelectionChanged">
 
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Tableau de bord" Tag="Dashboard">
+                <NavigationViewItem Content="Tableau de bord" Tag="Dashboard" IsSelected="True">
                     <NavigationViewItem.Icon>
                         <SymbolIcon Symbol="Home" />
                     </NavigationViewItem.Icon>
