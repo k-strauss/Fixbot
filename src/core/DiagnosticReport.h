@@ -8,6 +8,7 @@ namespace FixBot
     struct DiagnosticReport
     {
         std::wstring disk;
+        std::wstring diskWarning;
         std::wstring ram;
         std::wstring processes;
         std::wstring startup;
