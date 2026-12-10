@@ -1,6 +1,6 @@
 # Architecture FixBot
 
-Etat : phase 1 - fondations de l'architecture (en cours).
+Etat : phases 1 a 3 implementees ; phase 4 amorcee (migration progressive de l'interface).
 
 ## Principes non negociables
 
@@ -116,3 +116,29 @@ L'annulation du diagnostic reste cooperative entre scanners ; les scanners exist
 ### Retour d'etat de l'historique pour les reparations
 
 Le thread de reparation conserve separement le resultat de l'action et le statut de sauvegarde de l'historique. Une panne d'ecriture ne masque donc pas le resultat de l'action ; l'interface affiche un avertissement distinct. L'appel d'historique est protege contre les exceptions inattendues.
+
+
+## Phase 3 - etat de validation
+
+Les diagnostics et les actions de reparation sont executes hors du thread UI.
+L'annulation des diagnostics est cooperative entre modules ; les reparations
+ne sont pas interrompues a mi-operation. Le statut de sauvegarde de l'historique
+est distinct du resultat de reparation. La compilation CI de cette tranche
+est validee ; les tests manuels Windows 10/11 restent a effectuer.
+
+## Phase 4 - coque WinUI 3 initiale
+
+Le dossier `src/ui/winui/` contient maintenant une premiere presentation
+XAML :
+- `App.xaml` definit les ressources et les couleurs de base.
+- `MainWindow.xaml` definit la navigation de premier niveau.
+
+Cette coque n'est pas encore un executable WinUI : le projet hote Windows App
+SDK, le code-behind C++/WinRT, les pages et la configuration de packaging
+restent a creer. Elle n'est pas incluse dans la cible CMake Win32 actuelle.
+La fenetre historique reste l'application compilee et utilisable pendant
+cette transition.
+
+La migration devra connecter les services de `src/core/` aux pages via des
+interfaces C++ ; aucune regle metier ni operation systeme ne doit etre placee
+dans le XAML.
