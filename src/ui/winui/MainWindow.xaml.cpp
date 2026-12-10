@@ -15,10 +15,7 @@ namespace winrt::FixBot::UI::implementation
     MainWindow::MainWindow()
     {
         InitializeComponent();
-        ShowSection(
-            L"Bienvenue dans FixBot",
-            L"La nouvelle interface est en cours de construction. "
-            L"Les services C++ existants restent utilises par la version Win32.");
+        ContentFrame().Navigate(xaml_typename<winrt::FixBot::UI::DashboardPage>());
     }
 
     void MainWindow::MainNavigation_SelectionChanged(
