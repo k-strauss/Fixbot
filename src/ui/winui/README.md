@@ -118,3 +118,7 @@ La structure WinUI 3 est maintenant complete pour la migration de l'interface : 
 ## Phase 5 : tableau de bord raccorde
 
 La page `DashboardPage` est maintenant connectee au service C++ `GetDashboardSnapshot`. Elle affiche le volume Windows (espace total, utilise, libre et occupation), la RAM physique (totale, utilisee, disponible et occupation) et les cinq processus les plus consommateurs. Le controleur `DashboardController` execute les lectures hors du thread UI puis transmet les donnees par `DispatcherQueue`. Les lectures sont locales et en lecture seule. Une erreur disque ou RAM est indiquee sans masquer les autres mesures disponibles. Les nouveaux fichiers sont references dans le projet MSBuild WinUI. La compilation et les essais restent reportes a la phase finale.
+
+## Phase 6 : resultats de diagnostic detailles
+
+La page `DiagnosticPage` affiche maintenant chaque famille de resultats dans sa propre carte : stockage, RAM, processus, programmes au demarrage, pilotes/peripheriques, fichiers temporaires, conseils et erreurs. Elle conserve le lancement asynchrone, l'indicateur de progression et l'annulation cooperative du `DiagnosticController`. Les resultats obtenus avant une annulation restent affiches. Aucun traitement de reparation n'est lance par cette page. La compilation et les tests restent reportes a la phase finale.
