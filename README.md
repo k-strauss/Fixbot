@@ -1,5 +1,78 @@
 
 
+La navigation WinUI utilise maintenant le contrat C++ type
+`src/ui/winui/NavigationSection.h`. Les identifiants de destinations sont
+convertis en enum avant l'affichage du contenu ; une destination inconnue est
+signalee explicitement. Cela prepare la separation entre navigation, pages et
+services applicatifs.
+
+
+Le contenu descriptif des sections WinUI est maintenant centralise dans
+`src/ui/winui/NavigationContent.h`. Le code de la fenetre se concentre sur la
+navigation et l'affichage, sans melanger les libelles de chaque section a la
+logique de presentation. Les services metier ne sont pas encore connectes a
+cette interface.
+
+
+Un premier pont asynchrone WinUI vers le service de diagnostic C++ est ajouté
+dans `src/ui/winui/DiagnosticController.h/.cpp`. Il prépare le transfert de la
+progression et du rapport vers le thread d'interface sans exécuter les scanners
+dans le thread graphique. Son intégration dans la page Diagnostic reste à
+faire.
+
+
+La premiere page WinUI reliee au moteur existant est ajoutee :
+`src/ui/winui/DiagnosticPage.xaml` et son code-behind C++. Elle permet de
+lancer un diagnostic, demander son annulation, suivre les etapes et lire le
+rapport ainsi que les conseils. Aucun build n'est lance pendant le
+ developpement ; la validation reste prevue pour la phase finale.
+
+
+L'interface WinUI dispose maintenant de pages dediees pour les quatre entrees
+de navigation : tableau de bord, diagnostic, reparations, conseils et
+historique. Le diagnostic est connecte au moteur C++ ; les autres pages sont
+des structures de presentation en attente de leur integration fonctionnelle
+aux phases suivantes. Le tableau de bord est affiche au demarrage de WinUI.
+
+
+Stabilisation supplementaire de WinUI : le tableau de bord est selectionne au
+demarrage et le controleur de diagnostic gere maintenant l'echec de creation
+du thread de travail sans rester bloque en etat « en cours ». Ces changements
+n'ont pas ete compiles, conformement au calendrier de validation finale.
+
+
+## Navigation WinUI : conservation des pages
+
+Les quatre pages WinUI utilisent maintenant `NavigationCacheMode="Required"` afin de conserver leur instance et leur etat lors des changements de rubrique. La fenetre evite une seconde navigation initiale si le menu a deja charge sa destination. Le gestionnaire ignore proprement les tags inconnus ; l'ancien helper de contenu provisoire a ete retire. Aucun service de reparation ou d'historique n'est declare connecte par ce changement.
+
+
+## Protection de la duree de vie de la page Diagnostic
+
+Les rappels asynchrones de progression et de fin ne capturent plus directement un pointeur brut vers la page. Ils utilisent une reference faible C++/WinRT et ignorent le rappel si la page n'existe plus au moment de son execution. Cela evite qu'un message poste dans le DispatcherQueue tente de mettre a jour une page detruite. La validation de compilation et d'execution reste reportee a la phase finale.
+
+
+La duree de vie de la fenetre WinUI principale est maintenant geree par
+l'objet `App` : une reference membre conserve la fenetre apres `OnLaunched`,
+au lieu de la laisser dans une variable locale. La validation par compilation
+reste reservee a la phase finale.
+
+
+Le lancement de l'application WinUI dispose maintenant d'une gestion des
+exceptions : les erreurs C++/WinRT et les erreurs inattendues affichent un
+message explicite si l'application ne peut pas demarrer. La compilation reste
+reportee a la phase finale.
+
+
+La page Diagnostic distingue maintenant les erreurs inattendues des conseils :
+`DiagnosticReport` possède un champ `error` dédié, affiché séparément. Le
+contrôleur retourne aussi explicitement si le lancement a été accepté ; la
+page rétablit ses commandes si un lancement est refusé. Ces changements n'ont
+pas été compilés, conformément à la règle de compilation unique en phase finale.
+
+
+La page Diagnostic rétablit maintenant son état visuel aussi lorsqu'une exception inattendue (autre qu'une erreur C++/WinRT) survient au démarrage. Aucun build n'a été exécuté ; la validation est reportée à la phase finale.
+
+
 ## Fiabilite du diagnostic disque
 
 Le service de diagnostic conserve maintenant le message d'erreur renvoye par la lecture du volume Windows. Si cette lecture echoue, le rapport presente un avertissement distinct au lieu de masquer l'echec derriere un rapport disque vide ou ambigu. Les autres etapes du diagnostic continuent. Le point d'entree WinUI inclut aussi explicitement les declarations Windows necessaires a sa boite de dialogue d'erreur. Aucun build n'a ete lance ; la compilation reste reservee a la phase finale.
