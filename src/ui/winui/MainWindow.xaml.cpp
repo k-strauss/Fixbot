@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "MainWindow.xaml.h"
-#include "NavigationContent.h"
 #include "DiagnosticPage.xaml.h"
 #include "DashboardPage.xaml.h"
 #include "RepairsPage.xaml.h"
@@ -15,7 +14,10 @@ namespace winrt::FixBot::UI::implementation
     MainWindow::MainWindow()
     {
         InitializeComponent();
-        ContentFrame().Navigate(xaml_typename<winrt::FixBot::UI::DashboardPage>());
+        if (!ContentFrame().Content())
+        {
+            ContentFrame().Navigate(xaml_typename<winrt::FixBot::UI::DashboardPage>());
+        }
     }
 
     void MainWindow::MainNavigation_SelectionChanged(
@@ -55,23 +57,4 @@ namespace winrt::FixBot::UI::implementation
         }
     }
 
-    void MainWindow::ShowSection(hstring const& title, hstring const& description)
-    {
-        StackPanel panel;
-        panel.Spacing(12);
-
-        TextBlock heading;
-        heading.Text(title);
-        heading.FontSize(28);
-        heading.FontWeight(Windows::UI::Text::FontWeights::SemiBold());
-
-        TextBlock body;
-        body.Text(description);
-        body.TextWrapping(TextWrapping::Wrap);
-        body.FontSize(16);
-
-        panel.Children().Append(heading);
-        panel.Children().Append(body);
-        ContentFrame().Content(panel);
-    }
 }
