@@ -52,3 +52,12 @@ Diagnostic est deja raccordee au service C++ asynchrone ; les trois autres
 pages disposent de leur structure graphique et seront connectees aux
 fonctionnalites dans les phases 5, 7 et 8. Elles ne remplacent ni ne suppriment
 les modules existants.
+
+
+## Stabilisation de l'etape 4
+
+Le tableau de bord est maintenant selectionne comme destination initiale du
+menu. Le controleur de diagnostic remet son indicateur d'execution a zero si
+la creation du thread de travail echoue, afin de ne pas bloquer l'interface
+sur un faux etat « en cours ». Ces ajustements sont des protections de code
+revues statiquement ; ils n'ont pas ete compiles ni executes.
