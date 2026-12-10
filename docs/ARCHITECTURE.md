@@ -28,3 +28,14 @@ rend pas les scanners historiques interruptibles au milieu d'un appel. Le
 projet MSBuild WinUI référence maintenant le service de diagnostic, les
 informations système et les modules requis. L'adaptateur n'est pas encore
 raccordé à une page : cela sera fait avec la construction de l'écran Diagnostic.
+
+
+## Page Diagnostic WinUI
+
+`src/ui/winui/DiagnosticPage` est la premiere page reliee au coeur applicatif.
+Elle utilise `DiagnosticController` pour executer `RunDiagnostics` hors du
+thread UI, recevoir les notifications sur le `DispatcherQueue` et afficher le
+rapport final. La page est mise en cache par la navigation pour conserver le
+controleur pendant les changements de section. L'annulation est cooperative
+entre les etapes des scanners. La compilation et les essais d'execution sont
+reportes a la phase finale conformement au processus du projet.
