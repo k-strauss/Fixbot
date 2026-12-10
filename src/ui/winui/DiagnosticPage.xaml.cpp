@@ -91,6 +91,14 @@ namespace winrt::FixBot::UI::implementation
             message += error.message();
             StatusText().Text(message);
         }
+        catch (...)
+        {
+            StartButton().IsEnabled(true);
+            CancelButton().IsEnabled(false);
+            ProgressIndicator().IsIndeterminate(false);
+            ProgressIndicator().Visibility(Visibility::Collapsed);
+            StatusText().Text(L"Impossible de démarrer le diagnostic à cause d'une erreur inattendue.");
+        }
     }
 
     void DiagnosticPage::CancelDiagnostic_Click(
