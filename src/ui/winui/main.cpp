@@ -10,7 +10,7 @@ int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 
     Application::Start([](auto&&)
     {
-        make<FixBot::UI::implementation::App>();
+        make<winrt::FixBot::UI::implementation::App>();
     });
 
     return 0;
