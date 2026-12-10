@@ -88,3 +88,15 @@ Le point d'entree WinUI intercepte maintenant les erreurs C++/WinRT et les
 exceptions inattendues pendant l'initialisation de l'application. Un message
 d'erreur natif est affiche au lieu de laisser l'echec de demarrage sans
 explication. Ce changement est relu statiquement et n'a pas ete compile.
+
+
+## Contrats de lancement et d'erreur du diagnostic
+
+`DiagnosticController::Start` retourne maintenant un booléen : un second
+lancement est refusé explicitement et la page restaure ses commandes au lieu
+de rester dans un état de chargement trompeur. Les erreurs inattendues du
+service sont stockées dans `DiagnosticReport::error`, séparément des conseils,
+puis affichées dans une section dédiée du rapport. Les exceptions de démarrage
+(DispatcherQueue ou création du thread) restent traitées par la page. Ces
+changements ont été relus statiquement uniquement ; aucune compilation n'a
+été lancée.
