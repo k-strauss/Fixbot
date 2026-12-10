@@ -23,7 +23,8 @@ namespace FixBot::UI
         DiagnosticController(DiagnosticController const&) = delete;
         DiagnosticController& operator=(DiagnosticController const&) = delete;
 
-        void Start(ProgressCallback progress, CompletedCallback completed);
+        // Retourne false si un diagnostic est deja en cours.
+        bool Start(ProgressCallback progress, CompletedCallback completed);
         void Cancel();
         bool IsRunning() const;
 
