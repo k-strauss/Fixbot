@@ -26,3 +26,10 @@ La premiere page WinUI reliee au moteur existant est ajoutee :
 lancer un diagnostic, demander son annulation, suivre les etapes et lire le
 rapport ainsi que les conseils. Aucun build n'est lance pendant le
  developpement ; la validation reste prevue pour la phase finale.
+
+
+L'interface WinUI dispose maintenant de pages dediees pour les quatre entrees
+de navigation : tableau de bord, diagnostic, reparations, conseils et
+historique. Le diagnostic est connecte au moteur C++ ; les autres pages sont
+des structures de presentation en attente de leur integration fonctionnelle
+aux phases suivantes. Le tableau de bord est affiche au demarrage de WinUI.
