@@ -63,6 +63,11 @@ namespace FixBot
             : static_cast<double>(used) /
               static_cast<double>(total.QuadPart) * 100.0;
 
+        result.totalBytes = total.QuadPart;
+        result.usedBytes = used;
+        result.freeBytes = free.QuadPart;
+        result.usagePercent = percent;
+
         std::wostringstream output;
         output << L"Disque Windows : " << volumeRoot
                << L"\r\nEspace total : " << FormatGigabytes(total.QuadPart)
