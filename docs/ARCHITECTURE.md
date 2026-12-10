@@ -66,3 +66,19 @@ journaux techniques internes.
 3. Garder les actions sensibles derriere une confirmation explicite.
 4. Compiler sur Windows apres chaque changement de configuration important.
 5. Tester sur Windows 10 et 11 ; un build CI seul ne valide pas l'interface.
+
+
+## Phase 2 - couche systeme et contrats
+
+- `SystemInfo` extrait la lecture du volume Windows de `main.cpp`.
+- `OperationResult` fournit un statut commun (succes, succes partiel,
+  echec), un code d'erreur Win32 natif et un message explicatif.
+- `SystemInfoResult` associe ce contrat au rapport texte du disque.
+- `DiagnosticService::RunDiagnostics()` orchestre maintenant la lecture du
+  disque et les scanners existants sans recevoir de donnees de l'interface.
+- `main.cpp` appelle le service central et ne connait plus directement les
+  scanners de diagnostic.
+
+Les modules historiques et les actions de reparation restent conserves.
+Le contrat OperationResult est une fondation ; les fonctions historiques qui
+retournent encore du texte seront migrees progressivement vers ce contrat.
