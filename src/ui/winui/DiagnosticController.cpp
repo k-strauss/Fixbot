@@ -55,7 +55,7 @@ namespace FixBot::UI
         }
     }
 
-    void DiagnosticController::Start(
+    bool DiagnosticController::Start(
         ProgressCallback progress,
         CompletedCallback completed)
     {
@@ -63,7 +63,7 @@ namespace FixBot::UI
         std::lock_guard<std::mutex> lock(state->workerMutex);
         if (state->running.load())
         {
-            return;
+            return false;
         }
 
         if (state->worker.joinable())
@@ -125,6 +125,7 @@ namespace FixBot::UI
             state->running.store(false);
             throw;
         }
+        return true;
     }
 
     void DiagnosticController::Cancel()
