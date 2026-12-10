@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "MainWindow.xaml.h"
 #include "NavigationContent.h"
+#include "DiagnosticPage.xaml.h"
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
@@ -34,6 +35,12 @@ namespace winrt::FixBot::UI::implementation
             ShowSection(
                 L"Section indisponible",
                 L"La destination selectionnee n'est pas reconnue.");
+            return;
+        }
+
+        if (section == FixBot::UI::NavigationSection::Diagnostics)
+        {
+            ContentFrame().Navigate(xaml_typename<winrt::FixBot::UI::DiagnosticPage>());
             return;
         }
 
