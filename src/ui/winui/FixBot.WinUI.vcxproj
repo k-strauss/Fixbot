@@ -50,8 +50,8 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\WinUI\</OutDir>
-    <IntDir>$(SolutionDir)obj\$(Platform)\$(Configuration)\WinUI\</IntDir>
+    <OutDir>$(MSBuildThisFileDirectory)..\..\..\build\WinUI\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)..\..\..\build\obj\WinUI\$(Platform)\$(Configuration)\</IntDir>
     <CppWinRTOptimized>true</CppWinRTOptimized>
   </PropertyGroup>
 
