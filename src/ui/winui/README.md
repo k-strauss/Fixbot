@@ -80,3 +80,11 @@ au lieu de la creer dans une variable locale a `OnLaunched`. La fenetre reste
 ainsi rattachee a l'application apres le retour de la methode de lancement.
 Cette correction de cycle de vie a ete revue statiquement ; aucun build n'a
 ete lance pendant l'etape 4.
+
+
+## Gestion des erreurs de demarrage WinUI
+
+Le point d'entree WinUI intercepte maintenant les erreurs C++/WinRT et les
+exceptions inattendues pendant l'initialisation de l'application. Un message
+d'erreur natif est affiche au lieu de laisser l'echec de demarrage sans
+explication. Ce changement est relu statiquement et n'a pas ete compile.
