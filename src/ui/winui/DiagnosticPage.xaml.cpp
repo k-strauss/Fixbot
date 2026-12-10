@@ -1,0 +1,81 @@
+#include "pch.h"
+#include "DiagnosticPage.xaml.h"
+
+using namespace winrt;
+using namespace Microsoft::UI::Xaml;
+
+namespace winrt::FixBot::UI::implementation
+{
+    void DiagnosticPage::StartDiagnostic_Click(
+        Windows::Foundation::IInspectable const&,
+        RoutedEventArgs const&)
+    {
+        if (m_controller.IsRunning())
+        {
+            return;
+        }
+
+        StartButton().IsEnabled(false);
+        CancelButton().IsEnabled(true);
+        ProgressIndicator().IsIndeterminate(true);
+        ProgressIndicator().Visibility(Visibility::Visible);
+        StatusText().Text(L"Préparation du diagnostic...");
+        ReportText().Text(L"");
+
+        try
+        {
+            m_controller.Start(
+                [this](hstring const& message)
+                {
+                    StatusText().Text(message);
+                },
+                [this](FixBot::DiagnosticReport const& report)
+                {
+                    StartButton().IsEnabled(true);
+                    CancelButton().IsEnabled(false);
+                    ProgressIndicator().IsIndeterminate(false);
+                    ProgressIndicator().Visibility(Visibility::Collapsed);
+
+                    if (report.cancelled)
+                    {
+                        StatusText().Text(L"Diagnostic annulé.");
+                    }
+                    else
+                    {
+                        StatusText().Text(
+                            report.historySaved
+                                ? L"Diagnostic terminé. Historique enregistré localement."
+                                : L"Diagnostic terminé. L'historique n'a pas pu être enregistré.");
+                    }
+
+                    auto text = report.ToDisplayText();
+                    if (!report.advice.empty())
+                    {
+                        text += L"\r\n\r\n===== CONSEILS =====\r\n";
+                        text += report.advice;
+                    }
+                    ReportText().Text(text);
+                });
+        }
+        catch (hresult_error const& error)
+        {
+            StartButton().IsEnabled(true);
+            CancelButton().IsEnabled(false);
+            ProgressIndicator().IsIndeterminate(false);
+            ProgressIndicator().Visibility(Visibility::Collapsed);
+            StatusText().Text(L"Impossible de démarrer le diagnostic : " + error.message());
+        }
+    }
+
+    void DiagnosticPage::CancelDiagnostic_Click(
+        Windows::Foundation::IInspectable const&,
+        RoutedEventArgs const&)
+    {
+        if (m_controller.IsRunning())
+        {
+            m_controller.Cancel();
+            StatusText().Text(L"Annulation demandée. Fin de l'étape en cours...");
+            CancelButton().IsEnabled(false);
+        }
+    }
+}
