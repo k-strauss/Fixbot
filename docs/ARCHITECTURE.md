@@ -88,3 +88,13 @@ message via une boite de dialogue Windows ; les autres exceptions affichent
 un message generique. Le point d'entree retourne ensuite un code d'erreur.
 Cette modification est une revue de robustesse statique, a confirmer lors de
 la compilation et des essais de la phase finale.
+
+
+## Contrat de résultat du contrôleur Diagnostic
+
+`DiagnosticController::Start` indique désormais explicitement si le travail a
+été démarré ou refusé parce qu'un diagnostic est déjà actif. Les erreurs
+inattendues sont portées par `DiagnosticReport::error` et non plus mélangées
+au texte des conseils. La page affiche ces erreurs dans une section dédiée et
+rétablit son état de commande si le démarrage est refusé. Vérification statique
+uniquement ; la compilation reste réservée à la phase finale.
