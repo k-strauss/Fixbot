@@ -39,3 +39,14 @@ rapport final. La page est mise en cache par la navigation pour conserver le
 controleur pendant les changements de section. L'annulation est cooperative
 entre les etapes des scanners. La compilation et les essais d'execution sont
 reportes a la phase finale conformement au processus du projet.
+
+
+## Pages WinUI et navigation
+
+Le menu WinUI route maintenant vers quatre pages XAML dediees :
+`DashboardPage`, `DiagnosticPage`, `RepairsPage` et
+`AdviceHistoryPage`. La page Dashboard est la destination initiale. La page
+Diagnostic utilise le service asynchrone existant. Les autres pages posent les
+points d'entree UI, sans encore appeler les services metier : leur integration
+est planifiee respectivement aux phases 5, 7 et 8. La version Win32 et ses
+modules sont conserves pendant cette migration.
