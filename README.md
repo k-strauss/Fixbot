@@ -68,3 +68,6 @@ La page Diagnostic distingue maintenant les erreurs inattendues des conseils :
 contrôleur retourne aussi explicitement si le lancement a été accepté ; la
 page rétablit ses commandes si un lancement est refusé. Ces changements n'ont
 pas été compilés, conformément à la règle de compilation unique en phase finale.
+
+
+La page Diagnostic rétablit maintenant son état visuel aussi lorsqu'une exception inattendue (autre qu'une erreur C++/WinRT) survient au démarrage. Aucun build n'a été exécuté ; la validation est reportée à la phase finale.
