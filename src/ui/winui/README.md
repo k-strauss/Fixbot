@@ -108,3 +108,8 @@ La page Diagnostic couvre aussi les exceptions inattendues au démarrage du cont
 ## Remontee des erreurs de lecture disque
 
 Le service verifie maintenant le statut renvoye par GetDiskInformation. Si le volume Windows ne peut pas etre interroge, son message est conserve dans DiagnosticReport::diskWarning et ajoute au rapport sous forme d'avertissement. Les autres scanners continuent afin de fournir les informations encore accessibles. Ce controle a ete relu statiquement ; aucune compilation n'a ete lancee avant la phase finale.
+
+
+## Phase 4 : socle WinUI 3 termine
+
+La structure WinUI 3 est maintenant complete pour la migration de l'interface : point d'entree C++/WinRT, conservation de la fenetre principale, NavigationView et routage vers Dashboard, Diagnostic, Reparations et Conseils/Historique. La page Diagnostic est reliee au service C++ asynchrone avec progression, annulation cooperative, rapport et messages d'erreur. Le projet MSBuild reference les pages XAML, leurs fichiers C++ et les modules requis. Une revue statique a corrige l'inclusion manquante de NavigationSection.h dans MainWindow.xaml.cpp. Le tableau de bord, les reparations et l'historique seront rendus fonctionnels dans leurs phases dediees. Aucune compilation n'a ete lancee : elle reste reservee a la phase finale.
