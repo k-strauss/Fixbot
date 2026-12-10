@@ -81,42 +81,50 @@ namespace FixBot::UI
         state->cancellationRequested.store(false);
         state->running.store(true);
 
-        state->worker = std::thread(
-            [state, dispatcher, progress = std::move(progress),
-             completed = std::move(completed)]() mutable
-            {
-                FixBot::DiagnosticReport report;
-                try
+        try
+        {
+            state->worker = std::thread(
+                [state, dispatcher, progress = std::move(progress),
+                 completed = std::move(completed)]() mutable
                 {
-                    report = FixBot::RunDiagnostics(
-                        state->cancellationRequested,
-                        [dispatcher, progress](FixBot::DiagnosticStage stage)
-                        {
-                            if (progress)
-                            {
-                                auto label = GetStageLabel(stage);
-                                dispatcher.TryEnqueue([progress, label]()
-                                {
-                                    progress(label);
-                                });
-                            }
-                        });
-                }
-                catch (...)
-                {
-                    report.cancelled = state->cancellationRequested.load();
-                    report.advice = L"Une erreur inattendue a interrompu le diagnostic.";
-                }
-
-                state->running.store(false);
-                if (completed)
-                {
-                    dispatcher.TryEnqueue([completed, report]()
+                    FixBot::DiagnosticReport report;
+                    try
                     {
-                        completed(report);
-                    });
-                }
-            });
+                        report = FixBot::RunDiagnostics(
+                            state->cancellationRequested,
+                            [dispatcher, progress](FixBot::DiagnosticStage stage)
+                            {
+                                if (progress)
+                                {
+                                    auto label = GetStageLabel(stage);
+                                    dispatcher.TryEnqueue([progress, label]()
+                                    {
+                                        progress(label);
+                                    });
+                                }
+                            });
+                    }
+                    catch (...)
+                    {
+                        report.cancelled = state->cancellationRequested.load();
+                        report.advice = L"Une erreur inattendue a interrompu le diagnostic.";
+                    }
+
+                    state->running.store(false);
+                    if (completed)
+                    {
+                        dispatcher.TryEnqueue([completed, report]()
+                        {
+                            completed(report);
+                        });
+                    }
+                });
+        }
+        catch (...)
+        {
+            state->running.store(false);
+            throw;
+        }
     }
 
     void DiagnosticController::Cancel()
