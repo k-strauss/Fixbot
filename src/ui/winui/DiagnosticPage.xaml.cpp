@@ -25,7 +25,7 @@ namespace winrt::FixBot::UI::implementation
         try
         {
             auto weakThis = get_weak();
-            m_controller.Start(
+            const bool started = m_controller.Start(
                 [weakThis](hstring const& message)
                 {
                     if (auto self = weakThis.get())
@@ -42,7 +42,11 @@ namespace winrt::FixBot::UI::implementation
                         self->ProgressIndicator().IsIndeterminate(false);
                         self->ProgressIndicator().Visibility(Visibility::Collapsed);
 
-                        if (report.cancelled)
+                        if (!report.error.empty())
+                        {
+                            self->StatusText().Text(L"Le diagnostic a rencontré une erreur.");
+                        }
+                        else if (report.cancelled)
                         {
                             self->StatusText().Text(L"Diagnostic annulé.");
                         }
@@ -60,9 +64,22 @@ namespace winrt::FixBot::UI::implementation
                             text += L"\r\n\r\n===== CONSEILS =====\r\n";
                             text += report.advice;
                         }
+                        if (!report.error.empty())
+                        {
+                            text += L"\\r\\n\\r\\n===== ERREUR =====\\r\\n";
+                            text += report.error;
+                        }
                         self->ReportText().Text(text);
                     }
                 });
+            if (!started)
+            {
+                StartButton().IsEnabled(true);
+                CancelButton().IsEnabled(false);
+                ProgressIndicator().IsIndeterminate(false);
+                ProgressIndicator().Visibility(Visibility::Collapsed);
+                StatusText().Text(L"Un diagnostic est déjà en cours.");
+            }
         }
         catch (hresult_error const& error)
         {
