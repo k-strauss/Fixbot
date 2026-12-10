@@ -190,3 +190,47 @@ traitements et modules restent en C++.
 Les phases 2 a 10 et la phase finale ne sont pas encore realisees. La compilation
 CI precedente concerne le code anterieur a cette fondation ; le nouveau commit
 doit passer le workflow Windows avant de considerer cette etape validee.
+
+
+## Architecture - phase 2 : couche systeme et contrats
+
+Ajouts :
+- `src/core/OperationResult.h` : contrat commun avec statut, code d'erreur
+  Win32 natif et message.
+- `src/core/SystemInfo.h/.cpp` : extraction de la lecture du volume Windows
+  hors de `main.cpp`, avec rapport et resultat structure.
+- `DiagnosticService` ne demande plus le rapport disque a l'interface ; il
+  le recupere lui-meme et orchestre les modules existants.
+- `main.cpp` appelle maintenant `RunDiagnostics()` et ne depend plus
+  directement des scanners, du moteur de conseils ou du module d'historique
+  pour executer un diagnostic.
+- `CMakeLists.txt` compile le nouveau service systeme.
+
+La migration est progressive : les fonctions des modules historiques qui
+retournent encore des textes et les actions de reparation seront adaptees au
+contrat commun dans les etapes suivantes. Aucune fonctionnalite n'a ete retiree.
+
+### Etapes restantes avant la phase finale
+
+1. **Phase 3 - execution asynchrone** : analyses et operations longues hors du
+   thread UI, progression, annulation et retour d'erreur sans bloquer la fenetre.
+2. **Phase 4 - integration WinUI 3** : valider la version du Windows App SDK,
+   le packaging et la compatibilite Windows 10, puis ajouter la nouvelle fenetre
+   XAML/C++/WinRT avec solution de repli.
+3. **Phase 5 - tableau de bord** : cartes et indicateurs disque, RAM, processus
+   et etat general.
+4. **Phase 6 - diagnostics detailles** : pages demarrage, pilotes et fichiers
+   temporaires, filtres et details.
+5. **Phase 7 - centre de reparations** : presentation moderne des actions,
+   confirmations et resultats, en conservant les protections actuelles.
+6. **Phase 8 - assistant et historique** : conseils locaux, historique,
+   recherche et details.
+7. **Phase 9 - style et accessibilite** : themes clair/sombre, icones, animations
+   discretes, navigation clavier et adaptation aux fenetres.
+8. **Phase 10 - validation** : compilation et tests sur Windows 10 et 11,
+   permissions standard/admin, erreurs d'acces et parcours de reparation.
+9. **Phase finale - stabilisation et livraison** : corrections, build Release
+   propre, verification de l'artefact, documentation et livraison.
+
+La compilation du nouveau commit doit encore etre confirmee par GitHub Actions.
+Les essais interactifs sur Windows 10 et 11 restent a faire.
