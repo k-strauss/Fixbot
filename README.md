@@ -33,3 +33,9 @@ de navigation : tableau de bord, diagnostic, reparations, conseils et
 historique. Le diagnostic est connecte au moteur C++ ; les autres pages sont
 des structures de presentation en attente de leur integration fonctionnelle
 aux phases suivantes. Le tableau de bord est affiche au demarrage de WinUI.
+
+
+Stabilisation supplementaire de WinUI : le tableau de bord est selectionne au
+demarrage et le controleur de diagnostic gere maintenant l'echec de creation
+du thread de travail sans rester bloque en etat « en cours ». Ces changements
+n'ont pas ete compiles, conformement au calendrier de validation finale.
