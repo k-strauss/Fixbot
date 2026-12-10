@@ -90,49 +90,49 @@ namespace winrt::FixBot::UI::implementation
         }
     }
 
-    fire_and_forget RepairsPage::EmptyRecycleBin_Click(
+    void RepairsPage::EmptyRecycleBin_Click(
         IInspectable const&, RoutedEventArgs const&)
     {
-        co_await ConfirmAndRun(
+        ConfirmAndRun(
             FixBot::UI::RepairAction::EmptyRecycleBin, L"",
             L"Vider la Corbeille ?",
             L"Les éléments de la Corbeille seront supprimés définitivement. Continuer ?");
     }
 
-    fire_and_forget RepairsPage::CleanTemporaryFiles_Click(
+    void RepairsPage::CleanTemporaryFiles_Click(
         IInspectable const&, RoutedEventArgs const&)
     {
-        co_await ConfirmAndRun(
+        ConfirmAndRun(
             FixBot::UI::RepairAction::CleanTemporaryFiles, L"",
             L"Nettoyer les fichiers temporaires ?",
             L"FixBot supprimera uniquement les fichiers admissibles âgés d'au moins sept jours dans les dossiers temporaires prévus. Continuer ?");
     }
 
-    fire_and_forget RepairsPage::DisableStartup_Click(
+    void RepairsPage::DisableStartup_Click(
         IInspectable const&, RoutedEventArgs const&)
     {
         const std::wstring name = StartupEntryName().Text().c_str();
         if (name.empty())
         {
             RepairStatus().Text(L"Saisis d'abord le nom exact de l'entrée.");
-            co_return;
+            return;
         }
-        co_await ConfirmAndRun(
+        ConfirmAndRun(
             FixBot::UI::RepairAction::DisableStartupEntry, name,
             L"Désactiver cette entrée ?",
             L"L'entrée exacte sera retirée du démarrage du profil actuel après sauvegarde. Tu pourras demander sa restauration.");
     }
 
-    fire_and_forget RepairsPage::RestoreStartup_Click(
+    void RepairsPage::RestoreStartup_Click(
         IInspectable const&, RoutedEventArgs const&)
     {
         const std::wstring name = StartupEntryName().Text().c_str();
         if (name.empty())
         {
             RepairStatus().Text(L"Saisis d'abord le nom exact de l'entrée à restaurer.");
-            co_return;
+            return;
         }
-        co_await ConfirmAndRun(
+        ConfirmAndRun(
             FixBot::UI::RepairAction::RestoreStartupEntry, name,
             L"Restaurer cette entrée ?",
             L"La sauvegarde FixBot sera restaurée à son emplacement d'origine si aucune entrée du même nom n'existe déjà.");
