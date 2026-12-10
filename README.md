@@ -55,3 +55,9 @@ La duree de vie de la fenetre WinUI principale est maintenant geree par
 l'objet `App` : une reference membre conserve la fenetre apres `OnLaunched`,
 au lieu de la laisser dans une variable locale. La validation par compilation
 reste reservee a la phase finale.
+
+
+Le lancement de l'application WinUI dispose maintenant d'une gestion des
+exceptions : les erreurs C++/WinRT et les erreurs inattendues affichent un
+message explicite si l'application ne peut pas demarrer. La compilation reste
+reportee a la phase finale.
