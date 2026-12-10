@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "MainWindow.xaml.h"
-#include "NavigationSection.h"
+#include "NavigationContent.h"
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
@@ -37,32 +37,8 @@ namespace winrt::FixBot::UI::implementation
             return;
         }
 
-        switch (section)
-        {
-        case FixBot::UI::NavigationSection::Dashboard:
-            ShowSection(
-                L"Tableau de bord",
-                L"Les indicateurs disque, RAM et processus seront ajoutes a la phase 5.");
-            break;
-
-        case FixBot::UI::NavigationSection::Diagnostics:
-            ShowSection(
-                L"Diagnostic",
-                L"Les pages de diagnostic detaillees seront connectees aux services C++ a la phase 6.");
-            break;
-
-        case FixBot::UI::NavigationSection::Repairs:
-            ShowSection(
-                L"Reparations",
-                L"Les actions securisees existantes seront presentees ici a la phase 7.");
-            break;
-
-        case FixBot::UI::NavigationSection::AdviceAndHistory:
-            ShowSection(
-                L"Conseils et historique",
-                L"Les conseils locaux et l'historique seront migres a la phase 8.");
-            break;
-        }
+        const auto content = FixBot::UI::GetNavigationContent(section);
+        ShowSection(content.title, content.description);
     }
 
     void MainWindow::ShowSection(hstring const& title, hstring const& description)
