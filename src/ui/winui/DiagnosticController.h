@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../core/DiagnosticReport.h"
+#include "../../core/DiagnosticReport.h"
 
 #include <winrt/base.h>
 
