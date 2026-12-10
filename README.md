@@ -61,3 +61,10 @@ Le lancement de l'application WinUI dispose maintenant d'une gestion des
 exceptions : les erreurs C++/WinRT et les erreurs inattendues affichent un
 message explicite si l'application ne peut pas demarrer. La compilation reste
 reportee a la phase finale.
+
+
+La page Diagnostic distingue maintenant les erreurs inattendues des conseils :
+`DiagnosticReport` possède un champ `error` dédié, affiché séparément. Le
+contrôleur retourne aussi explicitement si le lancement a été accepté ; la
+page rétablit ses commandes si un lancement est refusé. Ces changements n'ont
+pas été compilés, conformément à la règle de compilation unique en phase finale.
