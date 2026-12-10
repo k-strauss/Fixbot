@@ -25,7 +25,7 @@
                 </NavigationViewItem>
                 <NavigationViewItem Content="Réparations" Tag="Repairs">
                     <NavigationViewItem.Icon>
-                        <SymbolIcon Symbol="Repair" />
+                        <SymbolIcon Symbol="Setting" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="Conseils et historique" Tag="Assistant">
