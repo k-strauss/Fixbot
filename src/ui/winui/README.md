@@ -1,43 +1,45 @@
-# Première structure WinUI 3
+# Interface WinUI 3 - phase 4
 
-Ce dossier contient le début de la migration de l'interface FixBot vers WinUI 3
-avec XAML et C++/WinRT.
+Ce dossier contient maintenant un premier projet hote C++/WinRT WinUI 3.
 
-## Fichiers présents
+## Fichiers
 
-- `App.xaml` : ressources et couleurs de base.
-- `App.xaml.h/.cpp` : déclaration C++/WinRT de l'application et création de la fenêtre.
-- `MainWindow.xaml` : fenêtre et navigation de premier niveau.
-- `MainWindow.xaml.h/.cpp` : gestion C++ de la navigation et affichage de pages provisoires.
-- `pch.h` : inclusions WinRT partagées.
-- `README.md` : état et limites de cette tranche.
+- `App.xaml`, `App.xaml.h/.cpp` : ressources et cycle de vie de l'application.
+- `MainWindow.xaml`, `MainWindow.xaml.h/.cpp` : navigation et pages provisoires.
+- `main.cpp` : point d'entree Windows de l'application WinUI.
+- `pch.h` : inclusions WinRT partagees.
+- `FixBot.WinUI.vcxproj` : projet MSBuild C++/WinRT, configuration x64.
+- `README.md` : etat de cette tranche.
 
-## Etat actuel
+## Configuration retenue pour le premier essai CI
 
-La navigation possède quatre destinations : Tableau de bord, Diagnostic,
-Réparations et Conseils/Historique. Le code C++ affiche actuellement un texte
-de présentation pour chaque destination. Ce sont des écrans provisoires :
-ils ne lancent pas encore les scanners et ne réalisent aucune réparation.
+- Windows App SDK / WinUI 3 : NuGet `Microsoft.WindowsAppSDK 2.7.0`.
+- Projections C++/WinRT : NuGet `Microsoft.Windows.CppWinRT 2.0.250303.1`.
+- SDK Windows de compilation : `10.0.26100.0`.
+- Version minimale cible declaree : Windows 10 `10.0.19041.0` (Windows 10 version 2004).
+- Projet non empaquete pour cette premiere tranche (`WindowsPackageType=None`).
 
-Cette tranche fournit le premier code-behind C++/WinRT, mais **ne constitue pas
-encore une application WinUI 3 compilable**. Le projet hôte MSBuild/Visual
-Studio, la configuration Windows App SDK, les fichiers générés par l'outil
-XAML et le packaging ne sont pas encore présents. Le dossier n'est donc pas
-ajouté à la cible CMake Win32 et le workflow CI actuel ne compile que
-l'application Win32 historique.
+Ces versions sont epinglees pour rendre les restaurations reproductibles. Le
+workflow Windows compile maintenant les deux cibles : l'application Win32
+historique et le nouvel executable WinUI 3. La compatibilite declaree dans le
+projet doit encore etre verifiee en execution sur Windows 10 et 11.
 
-## Prochaines tâches de la phase 4
+## Etat fonctionnel
 
-1. Choisir et documenter une version du Windows App SDK compatible avec la
-   version minimale de Windows 10 retenue.
-2. Ajouter un véritable projet hôte C++/WinRT WinUI 3 (MSBuild) et sa
-   configuration de packaging/deploiement.
-3. Générer et compiler les fichiers XAML, corriger les éventuelles différences
-   d'API et ajouter une CI qui compile explicitement cette cible.
-4. Ajouter de vraies pages WinUI, puis connecter les services de `src/core/`
-   au moyen de contrats C++.
-5. Conserver l'application Win32 comme solution de repli jusqu'à validation
-   des parcours sur Windows 10 et 11.
+La fenetre propose quatre destinations : Tableau de bord, Diagnostic,
+Reparations et Conseils/Historique. Elles affichent encore des contenus
+provisoires. Aucune destination n'appelle pour le moment les scanners ou les
+actions de reparation du coeur. L'application Win32 reste independante et
+disponible comme solution de repli.
 
-Aucune fonctionnalité existante n'a été supprimée. Le fonctionnement reste
-local : cette interface provisoire n'ajoute aucune communication réseau.
+## Suite de la phase 4
+
+1. Obtenir un build CI WinUI reussi et corriger les erreurs de compilation.
+2. Verifier le lancement non empaquete et la presence des dependances runtime.
+3. Creer les pages WinUI reelles.
+4. Definir des contrats C++ propres pour connecter `src/core/` aux pages.
+5. Conserver les protections, confirmations, fonctionnement hors ligne et
+   modules existants pendant toute la migration.
+
+Cette tranche ne modifie pas les fonctionnalites systeme de l'application
+Win32 et n'ajoute aucune communication reseau.
