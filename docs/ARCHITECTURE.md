@@ -1,10 +1,9 @@
 
 
-## Politique de validation pendant les phases
+## Contrat de navigation WinUI
 
-Les compilations automatiques sont desactivees pendant la construction des
-phases. Le workflow Windows est declenche manuellement uniquement afin de
-reserver la compilation complete Win32 + WinUI 3 a la phase finale. Les erreurs
-relevees lors de l'essai WinUI precedent doivent etre corrigees dans le code
-avant cette compilation finale. Aucun resultat de compilation n'est revendique
-pour les modifications suivantes tant que cette validation n'a pas eu lieu.
+`src/ui/winui/NavigationSection.h` centralise les destinations de navigation
+sous forme d'enum C++ et la conversion des tags XAML. Le code de la fenetre
+traite les destinations par switch et signale les tags inconnus. Cette petite
+frontiere typee prepare la separation entre navigation, pages et services
+applicatifs sans modifier les modules systeme existants.
