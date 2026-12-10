@@ -289,3 +289,50 @@ La phase 3 est maintenant integree au niveau de l'interface pour les diagnostics
 - L'interface verifie maintenant si l'enregistrement du resultat d'une reparation a reussi.
 - Si l'ecriture locale echoue, le resultat de la reparation reste affiche et le statut avertit que l'historique n'a pas ete mis a jour.
 - Une erreur inattendue pendant l'enregistrement est egalement interceptee ; elle ne fait pas terminer le thread de travail.
+
+
+## Phase 3 - implementation terminee, validation restante
+
+Les diagnostics et les quatre actions de reparation exposees sont maintenant
+asynchrones. Le suivi de l'enregistrement de l'historique des reparations
+distingue le resultat de l'action de la reussite de sa sauvegarde. La CI
+Windows a valide la compilation des derniers changements de cette tranche.
+Il reste les essais interactifs sur Windows 10 et 11, notamment annulation
+entre scanners, fermeture pendant une operation, erreurs d'acces et echec
+d'ecriture de l'historique.
+
+## Phase 4 - debut de l'interface WinUI 3
+
+Le dossier `src/ui/winui/` commence a accueillir la nouvelle interface,
+sans remplacer la fenetre Win32 existante :
+
+- `App.xaml` : ressources de base et couleurs de l'application.
+- `MainWindow.xaml` : coque de fenetre WinUI 3 avec navigation vers Tableau
+  de bord, Diagnostic, Reparations et Conseils/Historique.
+- `README.md` : etat du prototype et prochaines etapes d'integration.
+
+Cette premiere tranche est volontairement limitee a la presentation XAML.
+Le projet WinUI 3 n'est pas encore connecte a CMake ni compile par le workflow
+actuel. La version du Windows App SDK, l'hote C++/WinRT et le packaging
+doivent encore etre configures. `src/main.cpp` et toutes les fonctionnalites
+Win32 restent en place comme solution de repli.
+
+### Etapes restantes avant la phase finale
+
+1. **Phase 3 - validation fonctionnelle** : essais Windows 10/11 des scans,
+   annulation cooperative, reparations asynchrones, fermeture et erreurs.
+2. **Phase 4 - integration WinUI 3** : configurer Windows App SDK, hote
+   C++/WinRT, compilation XAML et navigation reelle ; connecter les services
+   C++ du coeur tout en gardant Win32 pendant la transition.
+3. **Phase 5 - tableau de bord** : cartes disque, RAM, processus et etat general.
+4. **Phase 6 - diagnostics detailles** : pages demarrage, pilotes et fichiers
+   temporaires, avec filtres et details.
+5. **Phase 7 - centre de reparations** : actions existantes, confirmations,
+   etats de progression et resultats.
+6. **Phase 8 - conseils et historique** : conseils locaux, recherche et details.
+7. **Phase 9 - style et accessibilite** : themes clair/sombre, icones, clavier,
+   adaptation de fenetre et animations discretes.
+8. **Phase 10 - validation de compatibilite** : tests Windows 10/11,
+   permissions standard/admin, erreurs et confidentialite.
+9. **Phase finale - stabilisation et livraison** : corrections, build Release,
+   verification de l'artefact, documentation d'installation et livraison.
