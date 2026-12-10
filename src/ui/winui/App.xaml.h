@@ -8,6 +8,9 @@ namespace winrt::FixBot::UI::implementation
     {
         App() = default;
 
+        // Keep the main window alive for the lifetime of the application.
+        Microsoft::UI::Xaml::Window m_window{ nullptr };
+
         void OnLaunched(
             Microsoft::UI::Xaml::LaunchActivatedEventArgs const& args);
     };
