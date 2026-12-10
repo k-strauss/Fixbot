@@ -9,7 +9,7 @@ namespace winrt::FixBot::UI::implementation
 {
     void App::OnLaunched(LaunchActivatedEventArgs const&)
     {
-        MainWindow window;
-        window.Activate();
+        m_window = MainWindow();
+        m_window.Activate();
     }
 }
