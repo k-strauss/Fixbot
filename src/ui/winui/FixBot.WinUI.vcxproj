@@ -82,24 +82,29 @@
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="DiagnosticPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <ClInclude Include="pch.h" />
     <ClInclude Include="App.xaml.h" />
     <ClInclude Include="MainWindow.xaml.h" />
     <ClInclude Include="NavigationSection.h" />
     <ClInclude Include="NavigationContent.h" />
-    <ClInclude Include="DiagnosticController.h" />\n    <ClInclude Include="DiagnosticPage.xaml.h" />
+    <ClInclude Include="DiagnosticController.h" />
+    <ClInclude Include="DiagnosticPage.xaml.h" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="App.xaml.cpp" />
     <ClCompile Include="MainWindow.xaml.cpp" />
-    <ClCompile Include="DiagnosticController.cpp" />\n    <ClCompile Include="DiagnosticPage.xaml.cpp" />
-    <ClCompile Include="..\\..\\core\\DiagnosticService.cpp" />
-    <ClCompile Include="..\\..\\core\\SystemInfo.cpp" />
-    <ClCompile Include="..\\..\\modules\\RamScanner.cpp" />
-    <ClCompile Include="..\\..\\modules\\StartupScanner.cpp" />
-    <ClCompile Include="..\\..\\modules\\DriverScanner.cpp" />
-    <ClCompile Include="..\\..\\modules\\TempScanner.cpp" />
-    <ClCompile Include="..\\..\\modules\\AdviceEngine.cpp" />
-    <ClCompile Include="..\\..\\modules\\HistoryStore.cpp" />
+    <ClCompile Include="DiagnosticController.cpp" />
+    <ClCompile Include="DiagnosticPage.xaml.cpp" />
+    <ClCompile Include="..\..\core\DiagnosticService.cpp" />
+    <ClCompile Include="..\..\core\SystemInfo.cpp" />
+    <ClCompile Include="..\..\modules\RamScanner.cpp" />
+    <ClCompile Include="..\..\modules\StartupScanner.cpp" />
+    <ClCompile Include="..\..\modules\DriverScanner.cpp" />
+    <ClCompile Include="..\..\modules\TempScanner.cpp" />
+    <ClCompile Include="..\..\modules\AdviceEngine.cpp" />
+    <ClCompile Include="..\..\modules\HistoryStore.cpp" />
   </ItemGroup>
 
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
