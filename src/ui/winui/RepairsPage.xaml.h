@@ -3,22 +3,24 @@
 #include "RepairsPage.g.h"
 #include "RepairController.h"
 
+#include <string>
+
 namespace winrt::FixBot::UI::implementation
 {
     struct RepairsPage : RepairsPageT<RepairsPage>
     {
         RepairsPage() = default;
 
-        winrt::fire_and_forget EmptyRecycleBin_Click(
+        void EmptyRecycleBin_Click(
             Windows::Foundation::IInspectable const& sender,
             Microsoft::UI::Xaml::RoutedEventArgs const& args);
-        winrt::fire_and_forget CleanTemporaryFiles_Click(
+        void CleanTemporaryFiles_Click(
             Windows::Foundation::IInspectable const& sender,
             Microsoft::UI::Xaml::RoutedEventArgs const& args);
-        winrt::fire_and_forget DisableStartup_Click(
+        void DisableStartup_Click(
             Windows::Foundation::IInspectable const& sender,
             Microsoft::UI::Xaml::RoutedEventArgs const& args);
-        winrt::fire_and_forget RestoreStartup_Click(
+        void RestoreStartup_Click(
             Windows::Foundation::IInspectable const& sender,
             Microsoft::UI::Xaml::RoutedEventArgs const& args);
 
