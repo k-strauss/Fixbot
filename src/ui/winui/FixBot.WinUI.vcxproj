@@ -101,6 +101,7 @@
     <ClInclude Include="NavigationContent.h" />
     <ClInclude Include="DiagnosticController.h" />
     <ClInclude Include="DashboardController.h" />
+    <ClInclude Include="RepairController.h" />
     <ClInclude Include="DiagnosticPage.xaml.h" />
     <ClInclude Include="AdviceHistoryPage.xaml.h" />
     <ClInclude Include="RepairsPage.xaml.h" />
@@ -110,6 +111,7 @@
     <ClCompile Include="MainWindow.xaml.cpp" />
     <ClCompile Include="DiagnosticController.cpp" />
     <ClCompile Include="DashboardController.cpp" />
+    <ClCompile Include="RepairController.cpp" />
     <ClCompile Include="DiagnosticPage.xaml.cpp" />
     <ClCompile Include="AdviceHistoryPage.xaml.cpp" />
     <ClCompile Include="RepairsPage.xaml.cpp" />
@@ -123,6 +125,7 @@
     <ClCompile Include="..\..\modules\TempScanner.cpp" />
     <ClCompile Include="..\..\modules\AdviceEngine.cpp" />
     <ClCompile Include="..\..\modules\HistoryStore.cpp" />
+    <ClCompile Include="..\..\modules\Repair.cpp" />
   </ItemGroup>
 
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
