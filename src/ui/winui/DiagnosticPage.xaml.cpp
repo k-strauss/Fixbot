@@ -24,37 +24,44 @@ namespace winrt::FixBot::UI::implementation
 
         try
         {
+            auto weakThis = get_weak();
             m_controller.Start(
-                [this](hstring const& message)
+                [weakThis](hstring const& message)
                 {
-                    StatusText().Text(message);
+                    if (auto self = weakThis.get())
+                    {
+                        self->StatusText().Text(message);
+                    }
                 },
-                [this](FixBot::DiagnosticReport const& report)
+                [weakThis](FixBot::DiagnosticReport const& report)
                 {
-                    StartButton().IsEnabled(true);
-                    CancelButton().IsEnabled(false);
-                    ProgressIndicator().IsIndeterminate(false);
-                    ProgressIndicator().Visibility(Visibility::Collapsed);
+                    if (auto self = weakThis.get())
+                    {
+                        self->StartButton().IsEnabled(true);
+                        self->CancelButton().IsEnabled(false);
+                        self->ProgressIndicator().IsIndeterminate(false);
+                        self->ProgressIndicator().Visibility(Visibility::Collapsed);
 
-                    if (report.cancelled)
-                    {
-                        StatusText().Text(L"Diagnostic annulé.");
-                    }
-                    else
-                    {
-                        StatusText().Text(
-                            report.historySaved
-                                ? L"Diagnostic terminé. Historique enregistré localement."
-                                : L"Diagnostic terminé. L'historique n'a pas pu être enregistré.");
-                    }
+                        if (report.cancelled)
+                        {
+                            self->StatusText().Text(L"Diagnostic annulé.");
+                        }
+                        else
+                        {
+                            self->StatusText().Text(
+                                report.historySaved
+                                    ? L"Diagnostic terminé. Historique enregistré localement."
+                                    : L"Diagnostic terminé. L'historique n'a pas pu être enregistré.");
+                        }
 
-                    auto text = report.ToDisplayText();
-                    if (!report.advice.empty())
-                    {
-                        text += L"\r\n\r\n===== CONSEILS =====\r\n";
-                        text += report.advice;
+                        auto text = report.ToDisplayText();
+                        if (!report.advice.empty())
+                        {
+                            text += L"\r\n\r\n===== CONSEILS =====\r\n";
+                            text += report.advice;
+                        }
+                        self->ReportText().Text(text);
                     }
-                    ReportText().Text(text);
                 });
         }
         catch (hresult_error const& error)
