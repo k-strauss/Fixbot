@@ -4,9 +4,7 @@
 
 namespace FixBot
 {
-    // Donnees de diagnostic independantes de l'interface graphique.
-    // Les rapports restent en texte pour conserver la compatibilite
-    // avec les scanners existants pendant la migration progressive.
+    // Donnees de diagnostic independantes de l'UI.
     struct DiagnosticReport
     {
         std::wstring disk;
@@ -17,6 +15,7 @@ namespace FixBot
         std::wstring temporaryFiles;
         std::wstring advice;
         bool historySaved = false;
+        bool cancelled = false;
 
         std::wstring ToDisplayText() const;
     };
