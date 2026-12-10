@@ -116,3 +116,7 @@ Le socle de l'interface WinUI 3 est structure et relie au service de diagnostic 
 ## Etape 5 : service et page Dashboard
 
 Le contrat `DashboardSnapshot` transporte des mesures numeriques independantes de l'interface. `GetDashboardSnapshot` assemble les donnees du volume Windows, de la memoire physique et le classement des cinq processus les plus gourmands. `DashboardController` execute cette collecte dans un thread de travail et renvoie le resultat au `DispatcherQueue`. `DashboardPage` presente deux cartes de ressources, les processus, les erreurs partielles et un bouton d'actualisation. La collecte est en lecture seule ; elle ne declenche ni reparation ni enregistrement d'historique. Aucun build ou test d'execution n'a ete lance, conformement a la regle de validation finale.
+
+## Etape 6 : presentation detaillee des diagnostics
+
+La page `DiagnosticPage` consomme directement les champs structures de `DiagnosticReport` et les affiche dans des sections distinctes : disque, avertissement disque, RAM, processus, demarrage, pilotes, fichiers temporaires, conseils et erreurs. Le controleur et le service asynchrones existants sont conserves ; la page ne lance pas plusieurs scans concurrents et n'appelle aucune reparation. En cas d'annulation, les champs deja collectes restent presentes et les autres sont marques comme indisponibles. La collecte demeure locale et en lecture seule. La compilation et les essais sont reportes a la phase finale.
