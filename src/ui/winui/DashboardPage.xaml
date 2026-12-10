@@ -4,9 +4,45 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer>
-        <StackPanel Padding="28" Spacing="12">
-            <TextBlock Text="Tableau de bord" FontSize="28" FontWeight="SemiBold" />
-            <TextBlock Text="Vue d'ensemble de l'etat du PC. Les indicateurs disque, memoire et processus seront raccordes a la phase 5." FontSize="15" TextWrapping="Wrap" />
+        <StackPanel Padding="28" Spacing="18">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Tableau de bord" FontSize="28" FontWeight="SemiBold" />
+                <TextBlock Text="Un apercu rapide des ressources de ton ordinateur." FontSize="15" TextWrapping="Wrap" Opacity="0.8" />
+            </StackPanel>
+
+            <Button x:Name="RefreshButton" Content="Actualiser" Click="RefreshButton_Click" HorizontalAlignment="Left" />
+            <TextBlock x:Name="StatusText" Text="Appuie sur Actualiser pour lire l'etat actuel du PC." TextWrapping="Wrap" />
+
+            <Grid ColumnSpacing="16" RowSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Padding="18" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="STOCKAGE" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
+                        <TextBlock x:Name="DiskValue" Text="Non mesure" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="DiskDetail" Text="Espace utilise et disponible" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Padding="18" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="MEMOIRE RAM" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
+                        <TextBlock x:Name="MemoryValue" Text="Non mesure" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="MemoryDetail" Text="Memoire utilisee et disponible" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Padding="18" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="PROCESSUS LES PLUS GOURMANDS" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
+                    <TextBlock x:Name="ProcessesText" Text="Les cinq processus les plus consommateurs seront affiches ici." TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="WarningText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+            <TextBlock Text="Ces mesures sont lues localement et ne modifient pas les parametres du systeme." FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
 </Page>
