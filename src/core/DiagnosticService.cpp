@@ -6,6 +6,7 @@
 #include "../modules/RamScanner.h"
 #include "../modules/StartupScanner.h"
 #include "../modules/TempScanner.h"
+#include "SystemInfo.h"
 
 namespace FixBot
 {
@@ -19,10 +20,11 @@ namespace FixBot
             L"\r\n\r\n===== FICHIERS TEMPORAIRES =====\r\n" + temporaryFiles;
     }
 
-    DiagnosticReport RunDiagnostics(const std::wstring& diskReport)
+    DiagnosticReport RunDiagnostics()
     {
         DiagnosticReport report;
-        report.disk = diskReport;
+        const SystemInfoResult disk = GetDiskInformation();
+        report.disk = disk.report;
         report.ram = GetRamInformation();
         report.processes = GetTopMemoryProcesses(8);
         report.startup = GetStartupPrograms();
