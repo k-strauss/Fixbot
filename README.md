@@ -12,3 +12,10 @@ Le contenu descriptif des sections WinUI est maintenant centralise dans
 navigation et l'affichage, sans melanger les libelles de chaque section a la
 logique de presentation. Les services metier ne sont pas encore connectes a
 cette interface.
+
+
+Un premier pont asynchrone WinUI vers le service de diagnostic C++ est ajouté
+dans `src/ui/winui/DiagnosticController.h/.cpp`. Il prépare le transfert de la
+progression et du rapport vers le thread d'interface sans exécuter les scanners
+dans le thread graphique. Son intégration dans la page Diagnostic reste à
+faire.
