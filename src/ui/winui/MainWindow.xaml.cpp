@@ -34,9 +34,6 @@ namespace winrt::FixBot::UI::implementation
         FixBot::UI::NavigationSection section{};
         if (!FixBot::UI::TryParseNavigationSection(tag, section))
         {
-            ShowSection(
-                L"Section indisponible",
-                L"La destination selectionnee n'est pas reconnue.");
             return;
         }
 
