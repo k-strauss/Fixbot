@@ -64,3 +64,8 @@ phase finale.
 ## Navigation WinUI : conservation des pages
 
 Les quatre pages WinUI utilisent maintenant `NavigationCacheMode="Required"` afin de conserver leur instance et leur etat lors des changements de rubrique. La fenetre evite une seconde navigation initiale si le menu a deja charge sa destination. Le gestionnaire ignore proprement les tags inconnus ; l'ancien helper de contenu provisoire a ete retire. Aucun service de reparation ou d'historique n'est declare connecte par ce changement.
+
+
+## Protection de la duree de vie de la page Diagnostic
+
+Les rappels asynchrones de progression et de fin ne capturent plus directement un pointeur brut vers la page. Ils utilisent une reference faible C++/WinRT et ignorent le rappel si la page n'existe plus au moment de son execution. Cela evite qu'un message poste dans le DispatcherQueue tente de mettre a jour une page detruite. La validation de compilation et d'execution reste reportee a la phase finale.
