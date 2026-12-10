@@ -1,5 +1,110 @@
 
 
+## Contrat de navigation C++
+
+`NavigationSection.h` definit les destinations sous forme d'enum C++ et
+centralise la conversion des tags XAML. La fenetre utilise ce contrat plutot
+que de comparer plusieurs chaines directement dans le gestionnaire
+d'evenement. Une destination inconnue affiche maintenant un message explicite.
+
+
+## Separation du contenu de navigation
+
+`NavigationContent.h` regroupe maintenant les titres et descriptions associes
+aux destinations. `MainWindow.xaml.cpp` se limite a lire la destination et a
+presenter ce contenu. Le contrat reste en C++ et ne lance encore aucun scanner
+ni aucune reparation : le raccordement aux services sera fait apres la creation
+des pages et de leurs etats de chargement.
+
+Aucune compilation n'est lancee pendant les phases de developpement. Le
+workflow Windows est conserve pour une execution manuelle lors de la phase
+finale uniquement.
+
+
+## Pont asynchrone vers le service de diagnostic
+
+`DiagnosticController.h/.cpp` fournit maintenant un adaptateur C++ entre le
+futur écran WinUI et `FixBot::RunDiagnostics`. Il exécute le service dans un
+thread de travail, expose une demande d'annulation et renvoie la progression
+ainsi que le rapport via le `DispatcherQueue` du thread UI. Les scanners
+historiques restent annulables uniquement entre leurs étapes. Le contrôleur
+est ajouté au projet WinUI avec les sources C++ de diagnostic et leurs
+bibliothèques Windows. Il reste à l'utiliser dans une vraie page Diagnostic.
+
+
+## Premiere page WinUI fonctionnelle : Diagnostic
+
+`DiagnosticPage.xaml` et ses fichiers C++ affichent les commandes de lancement
+et d'annulation, l'etat de progression et le rapport final. La page utilise
+`DiagnosticController`, conservee en cache lors de la navigation, et le
+service C++ existant. Les rappels de progression et de fin sont renvoyes au
+thread UI. L'annulation reste cooperative entre les etapes des scanners.
+Cette page n'a pas encore ete compilee ni executee ; la validation est
+volontairement reservee a la phase finale.
+
+
+## Pages de navigation WinUI
+
+Les quatre destinations du menu ouvrent maintenant chacune une page XAML :
+`DashboardPage`, `DiagnosticPage`, `RepairsPage` et
+`AdviceHistoryPage`. Le tableau de bord est la page d'accueil. La page
+Diagnostic est deja raccordee au service C++ asynchrone ; les trois autres
+pages disposent de leur structure graphique et seront connectees aux
+fonctionnalites dans les phases 5, 7 et 8. Elles ne remplacent ni ne suppriment
+les modules existants.
+
+
+## Stabilisation de l'etape 4
+
+Le tableau de bord est maintenant selectionne comme destination initiale du
+menu. Le controleur de diagnostic remet son indicateur d'execution a zero si
+la creation du thread de travail echoue, afin de ne pas bloquer l'interface
+sur un faux etat « en cours ». Ces ajustements sont des protections de code
+revues statiquement ; ils n'ont pas ete compiles ni executes.
+
+
+## Navigation WinUI : conservation des pages
+
+Les quatre pages WinUI utilisent maintenant `NavigationCacheMode="Required"` afin de conserver leur instance et leur etat lors des changements de rubrique. La fenetre evite une seconde navigation initiale si le menu a deja charge sa destination. Le gestionnaire ignore proprement les tags inconnus ; l'ancien helper de contenu provisoire a ete retire. Aucun service de reparation ou d'historique n'est declare connecte par ce changement.
+
+
+## Protection de la duree de vie de la page Diagnostic
+
+Les rappels asynchrones de progression et de fin ne capturent plus directement un pointeur brut vers la page. Ils utilisent une reference faible C++/WinRT et ignorent le rappel si la page n'existe plus au moment de son execution. Cela evite qu'un message poste dans le DispatcherQueue tente de mettre a jour une page detruite. La validation de compilation et d'execution reste reportee a la phase finale.
+
+
+## Duree de vie de la fenetre principale
+
+`App` conserve maintenant une reference forte vers la fenetre WinUI principale
+au lieu de la creer dans une variable locale a `OnLaunched`. La fenetre reste
+ainsi rattachee a l'application apres le retour de la methode de lancement.
+Cette correction de cycle de vie a ete revue statiquement ; aucun build n'a
+ete lance pendant l'etape 4.
+
+
+## Gestion des erreurs de demarrage WinUI
+
+Le point d'entree WinUI intercepte maintenant les erreurs C++/WinRT et les
+exceptions inattendues pendant l'initialisation de l'application. Un message
+d'erreur natif est affiche au lieu de laisser l'echec de demarrage sans
+explication. Ce changement est relu statiquement et n'a pas ete compile.
+
+
+## Contrats de lancement et d'erreur du diagnostic
+
+`DiagnosticController::Start` retourne maintenant un booléen : un second
+lancement est refusé explicitement et la page restaure ses commandes au lieu
+de rester dans un état de chargement trompeur. Les erreurs inattendues du
+service sont stockées dans `DiagnosticReport::error`, séparément des conseils,
+puis affichées dans une section dédiée du rapport. Les exceptions de démarrage
+(DispatcherQueue ou création du thread) restent traitées par la page. Ces
+changements ont été relus statiquement uniquement ; aucune compilation n'a
+été lancée.
+
+
+La page Diagnostic couvre aussi les exceptions inattendues au démarrage du contrôleur : les commandes et l'indicateur de progression sont restaurés et un message explicite est affiché. La vérification reste statique jusqu'à la phase finale.
+
+
 ## Remontee des erreurs de lecture disque
 
-Le service de diagnostic verifie maintenant le statut structure renvoye par GetDiskInformation. Si le volume Windows ne peut pas etre interroge, son message est conserve dans DiagnosticReport::diskWarning et affiche comme avertissement dans le rapport. Les autres scanners continuent afin de fournir les informations encore accessibles. Ce controle a ete relu statiquement ; aucune compilation n'a ete lancee avant la phase finale.
+Le service verifie maintenant le statut renvoye par GetDiskInformation. Si le volume Windows ne peut pas etre interroge, son message est conserve dans DiagnosticReport::diskWarning et ajoute au rapport sous forme d'avertissement. Les autres scanners continuent afin de fournir les informations encore accessibles. Ce controle a ete relu statiquement ; aucune compilation n'a ete lancee avant la phase finale.
