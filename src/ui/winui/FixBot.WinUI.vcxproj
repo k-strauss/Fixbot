@@ -85,6 +85,15 @@
     <Page Include="DiagnosticPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="AdviceHistoryPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="RepairsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="DashboardPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <ClInclude Include="pch.h" />
     <ClInclude Include="App.xaml.h" />
     <ClInclude Include="MainWindow.xaml.h" />
@@ -92,11 +101,17 @@
     <ClInclude Include="NavigationContent.h" />
     <ClInclude Include="DiagnosticController.h" />
     <ClInclude Include="DiagnosticPage.xaml.h" />
+    <ClInclude Include="AdviceHistoryPage.xaml.h" />
+    <ClInclude Include="RepairsPage.xaml.h" />
+    <ClInclude Include="DashboardPage.xaml.h" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="App.xaml.cpp" />
     <ClCompile Include="MainWindow.xaml.cpp" />
     <ClCompile Include="DiagnosticController.cpp" />
     <ClCompile Include="DiagnosticPage.xaml.cpp" />
+    <ClCompile Include="AdviceHistoryPage.xaml.cpp" />
+    <ClCompile Include="RepairsPage.xaml.cpp" />
+    <ClCompile Include="DashboardPage.xaml.cpp" />
     <ClCompile Include="..\..\core\DiagnosticService.cpp" />
     <ClCompile Include="..\..\core\SystemInfo.cpp" />
     <ClCompile Include="..\..\modules\RamScanner.cpp" />
