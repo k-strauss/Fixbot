@@ -126,3 +126,8 @@ La page `DiagnosticPage` affiche maintenant chaque famille de resultats dans sa 
 ## Phase 7 : centre de reparations connecte
 
 La page `RepairsPage` propose trois groupes d'actions : Corbeille, fichiers temporaires et programmes au demarrage. Chaque commande ouvre une confirmation avant de lancer l'action C++ en arriere-plan via `RepairController`. Les commandes sont desactivees pendant l'operation ; le resultat et l'etat d'ecriture dans l'historique local sont affiches. Pour le demarrage, l'utilisateur doit saisir le nom exact de la valeur a desactiver ou restaurer. Le code reutilise les protections du module historique et n'ajoute pas de suppression plus large. Compilation et tests reserves a la phase finale.
+
+
+## Phase 8 : conseils et historique raccordes
+
+La page `AdviceHistoryPage` est maintenant connectee a `AdviceHistoryController`. Elle peut relancer une analyse locale pour obtenir des conseils actualises, ou relire independamment les 25 evenements les plus recents. Le controleur travaille hors du thread UI et renvoie le resultat via `DispatcherQueue`. Les conseils restent produits par le moteur C++ a regles locales, sans IA distante ni reseau. L'analyse enregistre son rapport selon le comportement existant ; l'interface signale si cet enregistrement echoue. Compilation et essais reserves a la phase finale.
