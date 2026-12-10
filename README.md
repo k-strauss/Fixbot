@@ -39,3 +39,8 @@ Stabilisation supplementaire de WinUI : le tableau de bord est selectionne au
 demarrage et le controleur de diagnostic gere maintenant l'echec de creation
 du thread de travail sans rester bloque en etat « en cours ». Ces changements
 n'ont pas ete compiles, conformement au calendrier de validation finale.
+
+
+## Navigation WinUI : conservation des pages
+
+Les quatre pages WinUI utilisent maintenant `NavigationCacheMode="Required"` afin de conserver leur instance et leur etat lors des changements de rubrique. La fenetre evite une seconde navigation initiale si le menu a deja charge sa destination. Le gestionnaire ignore proprement les tags inconnus ; l'ancien helper de contenu provisoire a ete retire. Aucun service de reparation ou d'historique n'est declare connecte par ce changement.
