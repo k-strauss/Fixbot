@@ -14,6 +14,7 @@ namespace FixBot
         std::wstring drivers;
         std::wstring temporaryFiles;
         std::wstring advice;
+        std::wstring error;
         bool historySaved = false;
         bool cancelled = false;
 
