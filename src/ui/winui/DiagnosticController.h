@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../core/DiagnosticReport.h"
+
 #include <winrt/base.h>
 
 #include <functional>
@@ -7,12 +9,13 @@
 
 namespace FixBot::UI
 {
-    // Pont UI vers le service de diagnostic. La page WinUI pourra fournir
-    // un rappel de progression sans dependre des controles XAML.
+    // Pont entre l'interface WinUI et le service C++ de diagnostic.
+    // Les rappels sont renvoyes sur le thread UI via DispatcherQueue.
     class DiagnosticController
     {
     public:
         using ProgressCallback = std::function<void(winrt::hstring const&)>;
+        using CompletedCallback = std::function<void(FixBot::DiagnosticReport const&)>;
 
         DiagnosticController();
         ~DiagnosticController();
@@ -20,7 +23,7 @@ namespace FixBot::UI
         DiagnosticController(DiagnosticController const&) = delete;
         DiagnosticController& operator=(DiagnosticController const&) = delete;
 
-        void Start(ProgressCallback progress);
+        void Start(ProgressCallback progress, CompletedCallback completed);
         void Cancel();
         bool IsRunning() const;
 
