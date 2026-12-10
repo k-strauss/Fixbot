@@ -86,3 +86,7 @@ Le socle WinUI 3 est en place sur la branche main : application C++/WinRT, fenet
 ## Etape 5 : tableau de bord WinUI
 
 La page Dashboard affiche maintenant les mesures du volume Windows (total, utilise, libre et pourcentage), la memoire physique (totale, utilisee, disponible et pourcentage) ainsi que les cinq processus les plus consommateurs de RAM. Le bouton Actualiser declenche la collecte dans un thread de travail ; les resultats sont ensuite presentes sur le thread UI. Les lectures sont locales et en lecture seule. Les erreurs de lecture du disque ou de la RAM sont signalees sans empecher l'affichage des autres mesures. Cette etape a ete ajoutee sur main sans compilation ; la verification est reportee a la phase finale.
+
+## Etape 6 : diagnostics detailles
+
+La page Diagnostics WinUI presente maintenant les resultats dans des rubriques separees : stockage, RAM, processus, programmes au demarrage, peripheriques et pilotes, fichiers temporaires, conseils et erreurs. Le bouton de lancement et l'annulation cooperative utilisent toujours le service de diagnostic asynchrone existant. Les resultats partiels restent visibles si l'analyse est annulee pendant une etape ulterieure. Les scanners restent en lecture seule : aucune reparation n'est lancee depuis cette page. Aucun build ni test n'a ete lance ; la compilation reste reservee a la phase finale.
