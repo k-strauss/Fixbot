@@ -18,6 +18,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 add_executable(FixBot WIN32
     src/main.cpp
     src/core/DiagnosticService.cpp
+    src/core/SystemInfo.cpp
     src/modules/RamScanner.cpp
     src/modules/StartupScanner.cpp
     src/modules/DriverScanner.cpp
