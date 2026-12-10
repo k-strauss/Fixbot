@@ -30,3 +30,14 @@ ainsi que le rapport via le `DispatcherQueue` du thread UI. Les scanners
 historiques restent annulables uniquement entre leurs étapes. Le contrôleur
 est ajouté au projet WinUI avec les sources C++ de diagnostic et leurs
 bibliothèques Windows. Il reste à l'utiliser dans une vraie page Diagnostic.
+
+
+## Premiere page WinUI fonctionnelle : Diagnostic
+
+`DiagnosticPage.xaml` et ses fichiers C++ affichent les commandes de lancement
+et d'annulation, l'etat de progression et le rapport final. La page utilise
+`DiagnosticController`, conservee en cache lors de la navigation, et le
+service C++ existant. Les rappels de progression et de fin sont renvoyes au
+thread UI. L'annulation reste cooperative entre les etapes des scanners.
+Cette page n'a pas encore ete compilee ni executee ; la validation est
+volontairement reservee a la phase finale.
