@@ -1,15 +1,9 @@
 #include <windows.h>
 #include <commctrl.h>
 #include <string>
-#include <sstream>
-#include <iomanip>
 #include <vector>
-#include "modules/RamScanner.h"
-#include "modules/StartupScanner.h"
-#include "modules/DriverScanner.h"
-#include "modules/TempScanner.h"
+#include "core/DiagnosticService.h"
 #include "modules/Repair.h"
-#include "modules/AdviceEngine.h"
 #include "modules/HistoryStore.h"
 
 namespace {
@@ -20,35 +14,21 @@ HWND g_diagnosticPage=nullptr, g_actionsPage=nullptr, g_assistantPage=nullptr;
 HWND g_report=nullptr, g_actionResult=nullptr, g_advice=nullptr, g_history=nullptr, g_startupName=nullptr;
 HFONT g_font=nullptr;
 
-std::wstring FormatGB(unsigned long long bytes) {
- std::wostringstream s; s<<std::fixed<<std::setprecision(2)<<static_cast<double>(bytes)/(1024.0*1024.0*1024.0)<<L" Go"; return s.str();
-}
-std::wstring GetDiskInformation() {
- wchar_t path[MAX_PATH]={}; UINT n=GetWindowsDirectoryW(path,MAX_PATH);
- if(!n||n>=MAX_PATH) return L"Impossible de trouver le disque Windows.";
- std::wstring root(path,3); ULARGE_INTEGER avail={},total={},free={};
- if(!GetDiskFreeSpaceExW(root.c_str(),&avail,&total,&free)) return L"Impossible de lire les informations du disque.";
- auto used=total.QuadPart-free.QuadPart; double p=total.QuadPart?static_cast<double>(used)/total.QuadPart*100.0:0.0;
- std::wostringstream o; o<<L"Disque Windows : "<<root<<L"\r\nEspace total : "<<FormatGB(total.QuadPart)<<L"\r\nEspace utilise : "<<FormatGB(used)<<L"\r\nEspace libre : "<<FormatGB(free.QuadPart)<<L"\r\nOccupation : "<<std::fixed<<std::setprecision(1)<<p<<L" %\r\n";
- if(p>=95)o<<L"\r\nAttention : ton disque est presque plein."; else if(p>=85)o<<L"\r\nTon disque commence a manquer de place."; else o<<L"\r\nTon espace disque semble correct."; return o.str();
-}
 void Font(HWND h){if(h&&g_font)SendMessageW(h,WM_SETFONT,reinterpret_cast<WPARAM>(g_font),TRUE);}
 HWND Label(HWND p,const wchar_t*t,int x,int y,int w,int h){HWND c=CreateWindowW(L"STATIC",t,WS_CHILD|WS_VISIBLE,x,y,w,h,p,nullptr,nullptr,nullptr);Font(c);return c;}
 HWND Edit(HWND p,int x,int y,int w,int h){HWND c=CreateWindowExW(WS_EX_CLIENTEDGE,L"EDIT",L"",WS_CHILD|WS_VISIBLE|WS_VSCROLL|ES_LEFT|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_WANTRETURN,x,y,w,h,p,nullptr,nullptr,nullptr);Font(c);return c;}
 HWND Button(HWND p,const wchar_t*t,int id,int x,int y,int w,int h){HWND c=CreateWindowW(L"BUTTON",t,WS_CHILD|WS_VISIBLE|BS_PUSHBUTTON,x,y,w,h,p,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr);Font(c);return c;}
 void SelectPage(int n){ShowWindow(g_diagnosticPage,n==0?SW_SHOW:SW_HIDE);ShowWindow(g_actionsPage,n==1?SW_SHOW:SW_HIDE);ShowWindow(g_assistantPage,n==2?SW_SHOW:SW_HIDE);}
 void Scan() {
- SetWindowTextW(g_status,L"Analyse en cours..."); EnableWindow(g_scanButton,FALSE);
- auto disk=GetDiskInformation(); auto ram=FixBot::GetRamInformation(); auto proc=FixBot::GetTopMemoryProcesses(8);
- auto startup=FixBot::GetStartupPrograms(); auto drivers=FixBot::GetDriverInformation(); auto temp=FixBot::GetTemporaryFilesInformation();
- std::wstring report=L"===== DISQUE =====\r\n"+disk+L"\r\n\r\n===== MEMOIRE RAM =====\r\n"+ram+
- L"\r\n\r\n===== PROCESSUS LES PLUS GOURMANDS =====\r\n"+proc+L"\r\n\r\n===== PROGRAMMES AU DEMARRAGE =====\r\n"+startup+
- L"\r\n\r\n===== PERIPHERIQUES ET PILOTES =====\r\n"+drivers+L"\r\n\r\n===== FICHIERS TEMPORAIRES =====\r\n"+temp;
- auto advice=FixBot::GetLocalAdvice(disk,ram,proc,startup,drivers,temp);
- SetWindowTextW(g_report,report.c_str()); SetWindowTextW(g_advice,advice.c_str());
- std::wstring summary=L"Disque : "+disk+L" | RAM : "+ram+L" | Processus : "+proc+L" | Demarrage : "+startup+L" | Pilotes : "+drivers+L" | Temporaires : "+temp+L" | Conseils : "+advice;
- bool saved=FixBot::SaveHistoryEntry(L"Analyse",summary);
- SetWindowTextW(g_status,saved?L"Analyse terminee. Consulte les onglets Diagnostic et Assistant.":L"Analyse terminee, mais historique non enregistre.");
+ SetWindowTextW(g_status,L"Analyse en cours...");
+ EnableWindow(g_scanButton,FALSE);
+ const FixBot::DiagnosticReport report = FixBot::RunDiagnostics();
+ const std::wstring display = report.ToDisplayText();
+ SetWindowTextW(g_report,display.c_str());
+ SetWindowTextW(g_advice,report.advice.c_str());
+ SetWindowTextW(g_status,report.historySaved
+     ? L"Analyse terminee. Consulte les onglets Diagnostic et Assistant."
+     : L"Analyse terminee, mais historique non enregistre.");
  EnableWindow(g_scanButton,TRUE);
 }
 void StartupAction(HWND hwnd,bool disable) {
