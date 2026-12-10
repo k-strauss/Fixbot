@@ -78,3 +78,13 @@ la fenetre principale. `OnLaunched` affecte la fenetre a ce membre puis
 l'active ; elle ne depend donc plus d'une variable locale detruite au retour
 de la methode. Cette correction est revue statiquement et reste a confirmer
 lors de la compilation finale.
+
+
+## Gestion des echecs au demarrage WinUI
+
+`src/ui/winui/main.cpp` entoure l'initialisation WinRT et le lancement de
+l'application d'une gestion d'exceptions. Une `hresult_error` affiche son
+message via une boite de dialogue Windows ; les autres exceptions affichent
+un message generique. Le point d'entree retourne ensuite un code d'erreur.
+Cette modification est une revue de robustesse statique, a confirmer lors de
+la compilation et des essais de la phase finale.
