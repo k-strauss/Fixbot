@@ -234,3 +234,35 @@ contrat commun dans les etapes suivantes. Aucune fonctionnalite n'a ete retiree.
 
 La compilation du nouveau commit doit encore etre confirmee par GitHub Actions.
 Les essais interactifs sur Windows 10 et 11 restent a faire.
+
+
+## Architecture - phase 3 : diagnostics asynchrones
+
+La phase 3 commence par le passage des diagnostics sur un thread de travail,
+afin que la fenetre Win32 reste interactive pendant l'analyse.
+
+Ajouts :
+- Le service de diagnostic accepte un indicateur d'annulation et un rappel
+  de progression entre les etapes (disque, RAM, processus, demarrage, pilotes,
+  fichiers temporaires, conseils et historique).
+- L'interface lance le diagnostic dans un thread C++ distinct et recoit les
+  mises a jour par messages Windows ; les controles graphiques restent modifies
+  uniquement depuis le thread UI.
+- Un bouton **Annuler** demande l'arret du diagnostic. Le resultat partiel
+  n'est pas affiche comme une analyse complete et n'est pas ajoute a l'historique.
+- Le thread est rejoint avant la fermeture de la fenetre pour eviter de laisser
+  un thread de diagnostic orphelin.
+- Les exceptions inattendues du travailleur sont interceptees pour eviter une
+  terminaison brutale du processus.
+
+Limites de cette premiere integration :
+- Les scanners historiques ne savent pas encore s'interrompre au milieu de
+  leur propre execution. L'annulation est donc prise en compte entre deux
+  scanners ; une etape deja lancee doit se terminer.
+- Les actions de reparation (nettoyage temporaire, Corbeille et Registre)
+  restent synchrones dans cette version et doivent etre migrees vers le
+  meme modele de travail avant de considerer toute la phase 3 achevee.
+- La progression indique l'etape active, pas un pourcentage artificiel.
+
+La compilation CI et les essais interactifs restent necessaires pour valider
+cette integration sur Windows 10 et Windows 11.
