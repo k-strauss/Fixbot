@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <commctrl.h>
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -13,7 +14,7 @@
 namespace {
 constexpr int ID_SCAN=1001, ID_EMPTY_BIN=1002, ID_CLEAN_TEMP=1003;
 constexpr int ID_DISABLE_STARTUP=1004, ID_RESTORE_STARTUP=1005, ID_SHOW_HISTORY=1006, ID_TABS=1100, ID_CANCEL_SCAN=1007;
-constexpr UINT WM_APP_SCAN_PROGRESS=WM_APP+1, WM_APP_SCAN_COMPLETE=WM_APP+2;
+constexpr UINT WM_APP_SCAN_PROGRESS=WM_APP+1, WM_APP_SCAN_COMPLETE=WM_APP+2, WM_APP_REPAIR_COMPLETE=WM_APP+3;
 HWND g_tabs=nullptr, g_scanButton=nullptr, g_cancelButton=nullptr, g_status=nullptr;
 HWND g_diagnosticPage=nullptr, g_actionsPage=nullptr, g_assistantPage=nullptr;
 HWND g_report=nullptr, g_actionResult=nullptr, g_advice=nullptr, g_history=nullptr, g_startupName=nullptr;
@@ -22,6 +23,8 @@ std::atomic_bool g_cancelRequested{false};
 std::thread g_scanThread;
 std::mutex g_resultMutex;
 std::unique_ptr<FixBot::DiagnosticReport> g_completedReport;
+std::thread g_repairThread;
+std::wstring g_repairResult;
 
 void Font(HWND h){if(h&&g_font)SendMessageW(h,WM_SETFONT,reinterpret_cast<WPARAM>(g_font),TRUE);}
 HWND Label(HWND p,const wchar_t*t,int x,int y,int w,int h){HWND c=CreateWindowW(L"STATIC",t,WS_CHILD|WS_VISIBLE,x,y,w,h,p,nullptr,nullptr,nullptr);Font(c);return c;}
@@ -67,13 +70,33 @@ void CancelScan() {
  EnableWindow(g_cancelButton,FALSE);
  SetWindowTextW(g_status,L"Annulation demandee. Fin de l'etape en cours...");
 }
+void StartRepair(HWND hwnd,const std::wstring& label,std::function<std::wstring()> operation) {
+ if(g_repairThread.joinable()) return;
+ EnableWindow(g_scanButton,FALSE);
+ EnableWindow(g_cancelButton,FALSE);
+ SetWindowTextW(g_status,label.c_str());
+ g_repairThread=std::thread([hwnd,label,operation=std::move(operation)]() mutable {
+  std::wstring result;
+  try { result=operation(); }
+  catch(...) { result=L"Une erreur inattendue a interrompu l'action. Verifie l'etat du systeme avant de recommencer."; }
+  FixBot::SaveHistoryEntry(label,result);
+  { std::lock_guard<std::mutex> lock(g_resultMutex); g_repairResult=std::move(result); }
+  PostMessageW(hwnd,WM_APP_REPAIR_COMPLETE,0,0);
+ });
+}
 void StartupAction(HWND hwnd,bool disable) {
- int n=GetWindowTextLengthW(g_startupName); if(n<=0){MessageBoxW(hwnd,L"Saisis le nom exact de l'entree affichee dans le diagnostic.",L"FixBot",MB_OK|MB_ICONINFORMATION);return;}
- std::vector<wchar_t>b(static_cast<std::size_t>(n)+1);GetWindowTextW(g_startupName,b.data(),n+1);std::wstring name(b.data());
+ int n=GetWindowTextLengthW(g_startupName);
+ if(n<=0){MessageBoxW(hwnd,L"Saisis le nom exact de l'entree affichee dans le diagnostic.",L"FixBot",MB_OK|MB_ICONINFORMATION);return;}
+ std::vector<wchar_t>b(static_cast<std::size_t>(n)+1);
+ GetWindowTextW(g_startupName,b.data(),n+1);
+ std::wstring name(b.data());
  int answer=MessageBoxW(hwnd,disable?L"FixBot va sauvegarder puis retirer cette entree du demarrage automatique du profil Windows actuel. Continuer ?":L"FixBot va restaurer cette entree depuis sa sauvegarde. Continuer ?",disable?L"Confirmer la desactivation":L"Confirmer la restauration",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2);
  if(answer!=IDYES)return;
- auto result=disable?FixBot::DisableCurrentUserStartupEntry(name):FixBot::RestoreCurrentUserStartupEntry(name);
- FixBot::SaveHistoryEntry(disable?L"Desactivation demarrage":L"Restauration demarrage",name+L" : "+result);SetWindowTextW(g_actionResult,result.c_str());
+ const std::wstring label=disable?L"Desactivation demarrage":L"Restauration demarrage";
+ StartRepair(hwnd,disable?L"Desactivation du demarrage en cours...":L"Restauration du demarrage en cours...",[name,disable]() {
+  const std::wstring result=disable?FixBot::DisableCurrentUserStartupEntry(name):FixBot::RestoreCurrentUserStartupEntry(name);
+  return name+L" : "+result;
+ });
 }
 LRESULT CALLBACK PageProcedure(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
  if(msg==WM_COMMAND || msg==WM_NOTIFY) {
@@ -117,18 +140,24 @@ LRESULT CALLBACK WndProc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
   }
   EnableWindow(g_scanButton,TRUE);EnableWindow(g_cancelButton,FALSE);return 0;
  }
+ case WM_APP_REPAIR_COMPLETE:{
+  if(g_repairThread.joinable())g_repairThread.join();
+  std::wstring result;{std::lock_guard<std::mutex> lock(g_resultMutex);result=std::move(g_repairResult);}
+  SetWindowTextW(g_actionResult,result.c_str());SetWindowTextW(g_status,L"Action terminee. Consulte le resultat dans l'onglet Reparations.");
+  EnableWindow(g_scanButton,TRUE);return 0;
+ }
  case WM_NOTIFY: {auto*h=reinterpret_cast<NMHDR*>(lp);if(h->idFrom==ID_TABS&&h->code==TCN_SELCHANGE){SelectPage(TabCtrl_GetCurSel(g_tabs));return 0;}break;}
  case WM_COMMAND:
   switch(LOWORD(wp)){
-  case ID_SCAN:StartScan(hwnd);return 0;
+  case ID_SCAN:if(g_repairThread.joinable())return 0;StartScan(hwnd);return 0;
   case ID_CANCEL_SCAN:CancelScan();return 0;
   case ID_SHOW_HISTORY:{auto s=FixBot::GetHistoryInformation(25);SetWindowTextW(g_history,s.c_str());return 0;}
   case ID_DISABLE_STARTUP:StartupAction(hwnd,true);return 0;
   case ID_RESTORE_STARTUP:StartupAction(hwnd,false);return 0;
-  case ID_CLEAN_TEMP:{int r=MessageBoxW(hwnd,L"FixBot va supprimer les fichiers des dossiers temporaires utilisateur et Windows modifies il y a au moins sept jours. Les dossiers et liens/jonctions seront conserves. Certains fichiers anciens peuvent encore etre necessaires a une application.\r\n\r\nContinuer ?",L"Confirmer le nettoyage temporaire",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2);if(r==IDYES){auto s=FixBot::CleanOldTemporaryFiles();FixBot::SaveHistoryEntry(L"Nettoyage temporaire",s);SetWindowTextW(g_actionResult,s.c_str());}return 0;}
-  case ID_EMPTY_BIN:{int r=MessageBoxW(hwnd,L"Cette action va vider la Corbeille Windows. Les elements ne pourront plus etre restaures depuis la Corbeille.\r\n\r\nContinuer ?",L"Confirmer le vidage de la Corbeille",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2);if(r==IDYES){auto s=FixBot::EmptyRecycleBin();FixBot::SaveHistoryEntry(L"Corbeille",s);SetWindowTextW(g_actionResult,s.c_str());}return 0;}
+  case ID_CLEAN_TEMP:{int r=MessageBoxW(hwnd,L"FixBot va supprimer les fichiers des dossiers temporaires utilisateur et Windows modifies il y a au moins sept jours. Les dossiers et liens/jonctions seront conserves. Certains fichiers anciens peuvent encore etre necessaires a une application.\r\n\r\nContinuer ?",L"Confirmer le nettoyage temporaire",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2);if(r==IDYES){StartRepair(hwnd,L"Nettoyage temporaire en cours...",[]{return FixBot::CleanOldTemporaryFiles();});}return 0;}
+  case ID_EMPTY_BIN:{int r=MessageBoxW(hwnd,L"Cette action va vider la Corbeille Windows. Les elements ne pourront plus etre restaures depuis la Corbeille.\r\n\r\nContinuer ?",L"Confirmer le vidage de la Corbeille",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2);if(r==IDYES){StartRepair(hwnd,L"Vidage de la Corbeille en cours...",[]{return FixBot::EmptyRecycleBin();});}return 0;}
   }break;
- case WM_DESTROY:g_cancelRequested=true;if(g_scanThread.joinable())g_scanThread.join();{std::lock_guard<std::mutex> lock(g_resultMutex);g_completedReport.reset();}PostQuitMessage(0);return 0;
+ case WM_DESTROY:g_cancelRequested=true;if(g_scanThread.joinable())g_scanThread.join();if(g_repairThread.joinable())g_repairThread.join();{std::lock_guard<std::mutex> lock(g_resultMutex);g_completedReport.reset();}PostQuitMessage(0);return 0;
  }
  return DefWindowProcW(hwnd,msg,wp,lp);
 }
