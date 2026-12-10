@@ -81,3 +81,8 @@ Le service de diagnostic conserve maintenant le message d'erreur renvoye par la 
 ## Etape 4 terminee : socle WinUI 3
 
 Le socle WinUI 3 est en place sur la branche main : application C++/WinRT, fenetre principale, navigation vers quatre pages, page Diagnostic raccordee au service C++ asynchrone, annulation cooperative, affichage de progression et du rapport. Les pages Dashboard, Reparations et Conseils/Historique sont des points d'entree visuels dont les fonctions seront raccordees dans les phases suivantes. Les modules Win32 existants sont conserves. Une revue statique a aussi corrige l'inclusion explicite du contrat de navigation dans MainWindow.xaml.cpp. Aucun build ni test d'execution n'a ete lance ; la compilation reste exclusivement reservee a la phase finale.
+
+
+## Etape 5 : tableau de bord WinUI
+
+La page Dashboard affiche maintenant les mesures du volume Windows (total, utilise, libre et pourcentage), la memoire physique (totale, utilisee, disponible et pourcentage) ainsi que les cinq processus les plus consommateurs de RAM. Le bouton Actualiser declenche la collecte dans un thread de travail ; les resultats sont ensuite presentes sur le thread UI. Les lectures sont locales et en lecture seule. Les erreurs de lecture du disque ou de la RAM sont signalees sans empecher l'affichage des autres mesures. Cette etape a ete ajoutee sur main sans compilation ; la verification est reportee a la phase finale.
