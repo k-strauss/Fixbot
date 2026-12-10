@@ -82,3 +82,20 @@ journaux techniques internes.
 Les modules historiques et les actions de reparation restent conserves.
 Le contrat OperationResult est une fondation ; les fonctions historiques qui
 retournent encore du texte seront migrees progressivement vers ce contrat.
+
+
+## Phase 3 - premiere integration asynchrone
+
+- `DiagnosticService` accepte un indicateur atomique d'annulation et un rappel
+  de progression entre ses etapes.
+- La fenetre demarre l'analyse sur un `std::thread` et recoit des messages
+  `WM_APP` pour actualiser le statut et recuperer le rapport.
+- Le thread de travail ne manipule aucun controle Win32 ; seul le thread UI
+  met a jour les controles.
+- La fermeture de la fenetre demande l'annulation puis rejoint le thread.
+
+Cette premiere tranche ne rend pas les scanners interruptibles au milieu
+d'un appel : l'annulation est observee entre les modules. Les actions de
+reparation restent synchrones et doivent encore etre migrees. La phase 3
+sera complete lorsque les operations longues de reparation suivront elles
+aussi ce modele, avec des regles d'annulation adaptees a chaque operation.
