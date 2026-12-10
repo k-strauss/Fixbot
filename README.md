@@ -1,19 +1,19 @@
 
 
-### Phase 4 - premier projet hote WinUI 3
+### Regle de compilation pendant le developpement
 
-La migration dispose maintenant d'un projet MSBuild C++/WinRT distinct :
-- `src/ui/winui/FixBot.WinUI.vcxproj` configure une cible Windows x64 non empaquetee ;
-- `src/ui/winui/main.cpp` fournit le point d'entree WinUI ;
-- les versions NuGet sont epinglees : Windows App SDK 2.7.0 et
-  Microsoft.Windows.CppWinRT 2.0.250303.1 ;
-- le SDK Windows de compilation est 10.0.26100.0 et la version minimale
-  declaree est Windows 10 10.0.19041.0 ;
-- le workflow GitHub Actions restaure et compile desormais la cible Win32
-  historique et la cible WinUI 3, puis verifie la presence des deux executables.
+Les compilations automatiques sont suspendues pendant les phases de
+construction. Le workflow `.github/workflows/windows-build.yml` est maintenant
+manuel uniquement. La compilation complete des deux interfaces (Win32 et
+WinUI 3), la verification des executables et la publication de l'artefact
+seront effectuees une seule fois apres toutes les phases, pendant la phase
+finale. Les erreurs relevees lors du dernier essai WinUI restent a corriger
+avant cette validation finale.
 
-La fenetre WinUI propose toujours quatre destinations provisoires ; les pages
-ne sont pas encore connectees aux services de diagnostic et de reparation.
-La cible Win32 n'a pas ete retiree. La compilation WinUI doit maintenant etre
-confirmee par la CI ; les essais de lancement et de compatibilite Windows 10/11
-restent a faire.
+### Etat de la migration WinUI 3
+
+Le projet hote C++/WinRT, la fenetre XAML et les quatre destinations de
+navigation sont en place. Les destinations affichent encore du contenu
+provisoire : la connexion aux services du coeur, les pages completes et les
+essais de lancement restent a realiser. La version Win32 historique est
+conservee comme solution de repli.
