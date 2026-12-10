@@ -99,3 +99,15 @@ d'un appel : l'annulation est observee entre les modules. Les actions de
 reparation restent synchrones et doivent encore etre migrees. La phase 3
 sera complete lorsque les operations longues de reparation suivront elles
 aussi ce modele, avec des regles d'annulation adaptees a chaque operation.
+
+
+## Phase 3 - asynchronisme des diagnostics et reparations
+
+- Les diagnostics sont executes sur un thread de travail avec progression et annulation cooperative entre modules.
+- Les actions de reparation exposees par l'interface sont executees sur un thread distinct apres confirmation : Corbeille, nettoyage temporaire, desactivation et restauration du demarrage.
+- Les resultats sont transmis au thread UI via des messages Windows ; le thread de travail ne modifie aucun controle Win32.
+- Les diagnostics et reparations sont exclusifs pour eviter les operations concurrentes.
+- L'historique des reparations est enregistre depuis le thread de travail.
+- Les reparations ne proposent pas d'annulation en cours d'execution : une interruption arbitraire d'une operation destructive ou du Registre n'est pas sure. La fermeture attend la fin du travail en cours.
+
+L'annulation du diagnostic reste cooperative entre scanners ; les scanners existants ne sont pas interrompus au milieu d'un appel. La compilation CI et les tests interactifs Windows 10/11 doivent encore valider le comportement.
