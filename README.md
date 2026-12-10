@@ -49,3 +49,9 @@ Les quatre pages WinUI utilisent maintenant `NavigationCacheMode="Required"` afi
 ## Protection de la duree de vie de la page Diagnostic
 
 Les rappels asynchrones de progression et de fin ne capturent plus directement un pointeur brut vers la page. Ils utilisent une reference faible C++/WinRT et ignorent le rappel si la page n'existe plus au moment de son execution. Cela evite qu'un message poste dans le DispatcherQueue tente de mettre a jour une page detruite. La validation de compilation et d'execution reste reportee a la phase finale.
+
+
+La duree de vie de la fenetre WinUI principale est maintenant geree par
+l'objet `App` : une reference membre conserve la fenetre apres `OnLaunched`,
+au lieu de la laisser dans une variable locale. La validation par compilation
+reste reservee a la phase finale.
