@@ -19,3 +19,10 @@ dans `src/ui/winui/DiagnosticController.h/.cpp`. Il prépare le transfert de la
 progression et du rapport vers le thread d'interface sans exécuter les scanners
 dans le thread graphique. Son intégration dans la page Diagnostic reste à
 faire.
+
+
+La premiere page WinUI reliee au moteur existant est ajoutee :
+`src/ui/winui/DiagnosticPage.xaml` et son code-behind C++. Elle permet de
+lancer un diagnostic, demander son annulation, suivre les etapes et lire le
+rapport ainsi que les conseils. Aucun build n'est lance pendant le
+ developpement ; la validation reste prevue pour la phase finale.
