@@ -4,6 +4,7 @@
 #include "DashboardPage.xaml.h"
 #include "RepairsPage.xaml.h"
 #include "AdviceHistoryPage.xaml.h"
+#include "NavigationSection.h"
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
