@@ -66,7 +66,7 @@ namespace winrt::FixBot::UI::implementation
                         }
                         if (!report.error.empty())
                         {
-                            text += L"\\r\\n\\r\\n===== ERREUR =====\\r\\n";
+                            text += L"\r\n\r\n===== ERREUR =====\r\n";
                             text += report.error;
                         }
                         self->ReportText().Text(text);
