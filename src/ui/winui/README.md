@@ -19,3 +19,14 @@ des pages et de leurs etats de chargement.
 Aucune compilation n'est lancee pendant les phases de developpement. Le
 workflow Windows est conserve pour une execution manuelle lors de la phase
 finale uniquement.
+
+
+## Pont asynchrone vers le service de diagnostic
+
+`DiagnosticController.h/.cpp` fournit maintenant un adaptateur C++ entre le
+futur écran WinUI et `FixBot::RunDiagnostics`. Il exécute le service dans un
+thread de travail, expose une demande d'annulation et renvoie la progression
+ainsi que le rapport via le `DispatcherQueue` du thread UI. Les scanners
+historiques restent annulables uniquement entre leurs étapes. Le contrôleur
+est ajouté au projet WinUI avec les sources C++ de diagnostic et leurs
+bibliothèques Windows. Il reste à l'utiliser dans une vraie page Diagnostic.
