@@ -63,7 +63,9 @@ namespace winrt::FixBot::UI::implementation
             CancelButton().IsEnabled(false);
             ProgressIndicator().IsIndeterminate(false);
             ProgressIndicator().Visibility(Visibility::Collapsed);
-            StatusText().Text(L"Impossible de démarrer le diagnostic : " + error.message());
+            hstring message{ L"Impossible de démarrer le diagnostic : " };
+            message += error.message();
+            StatusText().Text(message);
         }
     }
 
