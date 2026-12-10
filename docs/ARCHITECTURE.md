@@ -50,3 +50,12 @@ Diagnostic utilise le service asynchrone existant. Les autres pages posent les
 points d'entree UI, sans encore appeler les services metier : leur integration
 est planifiee respectivement aux phases 5, 7 et 8. La version Win32 et ses
 modules sont conserves pendant cette migration.
+
+
+## Robustesse du lancement asynchrone WinUI
+
+Le controleur de diagnostic restaure son indicateur `running` si la creation
+du thread de travail echoue. La navigation XAML selectionne explicitement le
+tableau de bord comme destination initiale. Ces protections ont ete ajoutees
+sans lancer de compilation ; leur validation technique est reservee a la
+phase finale.
