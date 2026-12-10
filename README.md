@@ -282,3 +282,10 @@ Les actions de reparation longues sont maintenant executees dans un thread de tr
 Pour les reparations, aucun bouton d'annulation n'est propose : interrompre une suppression de fichiers ou une modification du Registre au milieu de l'operation pourrait laisser un etat ambigu. La fermeture de l'application attend la fin de l'action en cours.
 
 La phase 3 est maintenant integree au niveau de l'interface pour les diagnostics et les quatre actions exposees. Les scanners historiques restent annulables uniquement entre leurs etapes, et les reparations ne sont pas interrompues a mi-operation. Une validation fonctionnelle Windows reste requise.
+
+
+### Fiabilite de l'historique des reparations
+
+- L'interface verifie maintenant si l'enregistrement du resultat d'une reparation a reussi.
+- Si l'ecriture locale echoue, le resultat de la reparation reste affiche et le statut avertit que l'historique n'a pas ete mis a jour.
+- Une erreur inattendue pendant l'enregistrement est egalement interceptee ; elle ne fait pas terminer le thread de travail.
