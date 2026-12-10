@@ -120,3 +120,7 @@ Le contrat `DashboardSnapshot` transporte des mesures numeriques independantes d
 ## Etape 6 : presentation detaillee des diagnostics
 
 La page `DiagnosticPage` consomme directement les champs structures de `DiagnosticReport` et les affiche dans des sections distinctes : disque, avertissement disque, RAM, processus, demarrage, pilotes, fichiers temporaires, conseils et erreurs. Le controleur et le service asynchrones existants sont conserves ; la page ne lance pas plusieurs scans concurrents et n'appelle aucune reparation. En cas d'annulation, les champs deja collectes restent presentes et les autres sont marques comme indisponibles. La collecte demeure locale et en lecture seule. La compilation et les essais sont reportes a la phase finale.
+
+## Etape 7 : service et page Reparations
+
+La page `RepairsPage` expose les operations deja disponibles dans `modules/Repair`. `RepairController` centralise leur execution dans un thread de travail et renvoie le resultat au `DispatcherQueue`. L'interface exige une confirmation avant chaque action, bloque les commandes concurrentes et distingue le resultat metier de la persistance dans `HistoryStore`. Les operations restent bornees aux protections existantes : Corbeille avec confirmation, fichiers directement dans les repertoires temporaires et ages d'au moins sept jours, et entrees Run/RunOnce du profil courant avec sauvegarde/restauration. Le projet WinUI inclut explicitement `RepairController.cpp` et `modules/Repair.cpp`. Aucun build ni test n'a ete lance ; la compilation est reportee a la phase finale.
