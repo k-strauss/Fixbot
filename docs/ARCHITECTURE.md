@@ -111,3 +111,8 @@ GetDiskInformation renvoie un SystemInfoResult qui contient un statut structure 
 ## Cloture de la phase 4
 
 Le socle de l'interface WinUI 3 est structure et relie au service de diagnostic : App et MainWindow, NavigationView, quatre pages XAML, adaptateur asynchrone et retour des resultats sur le DispatcherQueue. Le contrat NavigationSection est explicitement inclus par le gestionnaire de navigation. Les pages non diagnostiques restent des coquilles d'interface jusqu'aux phases fonctionnelles correspondantes. Cette cloture est basee sur une revue statique des fichiers et references du projet ; aucune compilation ou execution n'a ete lancee. La verification effective attend la phase finale.
+
+
+## Etape 5 : service et page Dashboard
+
+Le contrat `DashboardSnapshot` transporte des mesures numeriques independantes de l'interface. `GetDashboardSnapshot` assemble les donnees du volume Windows, de la memoire physique et le classement des cinq processus les plus gourmands. `DashboardController` execute cette collecte dans un thread de travail et renvoie le resultat au `DispatcherQueue`. `DashboardPage` presente deux cartes de ressources, les processus, les erreurs partielles et un bouton d'actualisation. La collecte est en lecture seule ; elle ne declenche ni reparation ni enregistrement d'historique. Aucun build ou test d'execution n'a ete lance, conformement a la regle de validation finale.
