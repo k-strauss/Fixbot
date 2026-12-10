@@ -113,3 +113,8 @@ Le service verifie maintenant le statut renvoye par GetDiskInformation. Si le vo
 ## Phase 4 : socle WinUI 3 termine
 
 La structure WinUI 3 est maintenant complete pour la migration de l'interface : point d'entree C++/WinRT, conservation de la fenetre principale, NavigationView et routage vers Dashboard, Diagnostic, Reparations et Conseils/Historique. La page Diagnostic est reliee au service C++ asynchrone avec progression, annulation cooperative, rapport et messages d'erreur. Le projet MSBuild reference les pages XAML, leurs fichiers C++ et les modules requis. Une revue statique a corrige l'inclusion manquante de NavigationSection.h dans MainWindow.xaml.cpp. Le tableau de bord, les reparations et l'historique seront rendus fonctionnels dans leurs phases dediees. Aucune compilation n'a ete lancee : elle reste reservee a la phase finale.
+
+
+## Phase 5 : tableau de bord raccorde
+
+La page `DashboardPage` est maintenant connectee au service C++ `GetDashboardSnapshot`. Elle affiche le volume Windows (espace total, utilise, libre et occupation), la RAM physique (totale, utilisee, disponible et occupation) et les cinq processus les plus consommateurs. Le controleur `DashboardController` execute les lectures hors du thread UI puis transmet les donnees par `DispatcherQueue`. Les lectures sont locales et en lecture seule. Une erreur disque ou RAM est indiquee sans masquer les autres mesures disponibles. Les nouveaux fichiers sont references dans le projet MSBuild WinUI. La compilation et les essais restent reportes a la phase finale.
