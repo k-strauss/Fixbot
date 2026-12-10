@@ -122,3 +122,7 @@ La page `DashboardPage` est maintenant connectee au service C++ `GetDashboardSna
 ## Phase 6 : resultats de diagnostic detailles
 
 La page `DiagnosticPage` affiche maintenant chaque famille de resultats dans sa propre carte : stockage, RAM, processus, programmes au demarrage, pilotes/peripheriques, fichiers temporaires, conseils et erreurs. Elle conserve le lancement asynchrone, l'indicateur de progression et l'annulation cooperative du `DiagnosticController`. Les resultats obtenus avant une annulation restent affiches. Aucun traitement de reparation n'est lance par cette page. La compilation et les tests restent reportes a la phase finale.
+
+## Phase 7 : centre de reparations connecte
+
+La page `RepairsPage` propose trois groupes d'actions : Corbeille, fichiers temporaires et programmes au demarrage. Chaque commande ouvre une confirmation avant de lancer l'action C++ en arriere-plan via `RepairController`. Les commandes sont desactivees pendant l'operation ; le resultat et l'etat d'ecriture dans l'historique local sont affiches. Pour le demarrage, l'utilisateur doit saisir le nom exact de la valeur a desactiver ou restaurer. Le code reutilise les protections du module historique et n'ajoute pas de suppression plus large. Compilation et tests reserves a la phase finale.
