@@ -266,3 +266,19 @@ Limites de cette premiere integration :
 
 La compilation CI et les essais interactifs restent necessaires pour valider
 cette integration sur Windows 10 et Windows 11.
+
+
+## Phase 3 - operations de reparation asynchrones
+
+Les actions de reparation longues sont maintenant executees dans un thread de travail distinct apres la confirmation explicite de l'utilisateur.
+
+- Vidage de la Corbeille, nettoyage des fichiers temporaires et desactivation/restauration d'une entree de demarrage ne bloquent plus le thread de l'interface pendant leur execution.
+- Le resultat est renvoye au thread UI par un message Windows, puis affiche dans l'onglet Reparations.
+- Le resultat de chaque action est ajoute a l'historique local depuis le thread de travail.
+- Les exceptions inattendues sont interceptees ; l'interface recoit un message d'erreur generique.
+- Les diagnostics et reparations ne sont pas executes simultanement, afin d'eviter des operations concurrentes sur les memes ressources.
+- Les confirmations et les protections existantes des modules de reparation sont conservees.
+
+Pour les reparations, aucun bouton d'annulation n'est propose : interrompre une suppression de fichiers ou une modification du Registre au milieu de l'operation pourrait laisser un etat ambigu. La fermeture de l'application attend la fin de l'action en cours.
+
+La phase 3 est maintenant integree au niveau de l'interface pour les diagnostics et les quatre actions exposees. Les scanners historiques restent annulables uniquement entre leurs etapes, et les reparations ne sont pas interrompues a mi-operation. Une validation fonctionnelle Windows reste requise.
