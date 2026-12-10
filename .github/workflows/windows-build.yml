@@ -17,13 +17,16 @@ jobs:
       - name: Recuperer le depot
         uses: actions/checkout@v4
 
+      - name: Installer MSBuild
+        uses: microsoft/setup-msbuild@v2
+
       - name: Configurer CMake
         run: cmake -S . -B build -A x64
 
-      - name: Compiler FixBot en Release
+      - name: Compiler FixBot Win32 en Release
         run: cmake --build build --config Release --parallel --verbose
 
-      - name: Verifier la presence de l'executable
+      - name: Verifier FixBot Win32
         shell: pwsh
         run: |
           $exe = "build/Release/FixBot.exe"
@@ -32,10 +35,24 @@ jobs:
           }
           Get-Item $exe | Format-List FullName, Length, LastWriteTime
 
-      - name: Publier l'executable comme artefact
+      - name: Restaurer et compiler FixBot WinUI 3 en Release
+        run: msbuild src/ui/winui/FixBot.WinUI.vcxproj /m /restore /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+
+      - name: Verifier FixBot WinUI 3
+        shell: pwsh
+        run: |
+          $exe = "build/WinUI/x64/Release/FixBot.WinUI.exe"
+          if (!(Test-Path $exe)) {
+            throw "FixBot.WinUI.exe n'a pas ete genere."
+          }
+          Get-Item $exe | Format-List FullName, Length, LastWriteTime
+
+      - name: Publier les executables
         uses: actions/upload-artifact@v4
         with:
           name: FixBot-Windows-x64
-          path: build/Release/FixBot.exe
+          path: |
+            build/Release/FixBot.exe
+            build/WinUI/x64/Release/FixBot.WinUI.exe
           if-no-files-found: error
           retention-days: 14
