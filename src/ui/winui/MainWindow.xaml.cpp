@@ -2,6 +2,9 @@
 #include "MainWindow.xaml.h"
 #include "NavigationContent.h"
 #include "DiagnosticPage.xaml.h"
+#include "DashboardPage.xaml.h"
+#include "RepairsPage.xaml.h"
+#include "AdviceHistoryPage.xaml.h"
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
@@ -38,14 +41,21 @@ namespace winrt::FixBot::UI::implementation
             return;
         }
 
-        if (section == FixBot::UI::NavigationSection::Diagnostics)
+        switch (section)
         {
+        case FixBot::UI::NavigationSection::Dashboard:
+            ContentFrame().Navigate(xaml_typename<winrt::FixBot::UI::DashboardPage>());
+            return;
+        case FixBot::UI::NavigationSection::Diagnostics:
             ContentFrame().Navigate(xaml_typename<winrt::FixBot::UI::DiagnosticPage>());
             return;
+        case FixBot::UI::NavigationSection::Repairs:
+            ContentFrame().Navigate(xaml_typename<winrt::FixBot::UI::RepairsPage>());
+            return;
+        case FixBot::UI::NavigationSection::AdviceAndHistory:
+            ContentFrame().Navigate(xaml_typename<winrt::FixBot::UI::AdviceHistoryPage>());
+            return;
         }
-
-        const auto content = FixBot::UI::GetNavigationContent(section);
-        ShowSection(content.title, content.description);
     }
 
     void MainWindow::ShowSection(hstring const& title, hstring const& description)
