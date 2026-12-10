@@ -20,7 +20,15 @@ namespace winrt::FixBot::UI::implementation
         ProgressIndicator().IsIndeterminate(true);
         ProgressIndicator().Visibility(Visibility::Visible);
         StatusText().Text(L"Préparation du diagnostic...");
-        ReportText().Text(L"");
+        DiskResult().Text(L"Analyse en cours...");
+        DiskWarning().Text(L"");
+        RamResult().Text(L"Analyse en cours...");
+        ProcessesResult().Text(L"Analyse en cours...");
+        StartupResult().Text(L"Analyse en cours...");
+        DriversResult().Text(L"Analyse en cours...");
+        TemporaryFilesResult().Text(L"Analyse en cours...");
+        AdviceResult().Text(L"En attente des résultats...");
+        ErrorResult().Text(L"");
 
         try
         {
@@ -48,7 +56,7 @@ namespace winrt::FixBot::UI::implementation
                         }
                         else if (report.cancelled)
                         {
-                            self->StatusText().Text(L"Diagnostic annulé.");
+                            self->StatusText().Text(L"Diagnostic annulé. Les rubriques terminées restent disponibles.");
                         }
                         else
                         {
@@ -58,20 +66,29 @@ namespace winrt::FixBot::UI::implementation
                                     : L"Diagnostic terminé. L'historique n'a pas pu être enregistré.");
                         }
 
-                        auto text = report.ToDisplayText();
-                        if (!report.advice.empty())
-                        {
-                            text += L"\r\n\r\n===== CONSEILS =====\r\n";
-                            text += report.advice;
-                        }
-                        if (!report.error.empty())
-                        {
-                            text += L"\r\n\r\n===== ERREUR =====\r\n";
-                            text += report.error;
-                        }
-                        self->ReportText().Text(text);
+                        self->DiskResult().Text(
+                            report.disk.empty() ? L"Aucune donnée disponible." : report.disk);
+                        self->DiskWarning().Text(report.diskWarning);
+                        self->RamResult().Text(
+                            report.ram.empty() ? L"Aucune donnée disponible." : report.ram);
+                        self->ProcessesResult().Text(
+                            report.processes.empty() ? L"Aucune donnée disponible." : report.processes);
+                        self->StartupResult().Text(
+                            report.startup.empty() ? L"Aucune donnée disponible." : report.startup);
+                        self->DriversResult().Text(
+                            report.drivers.empty() ? L"Aucune donnée disponible." : report.drivers);
+                        self->TemporaryFilesResult().Text(
+                            report.temporaryFiles.empty()
+                                ? L"Aucune donnée disponible."
+                                : report.temporaryFiles);
+                        self->AdviceResult().Text(
+                            report.advice.empty()
+                                ? L"Aucun conseil disponible pour ce diagnostic."
+                                : report.advice);
+                        self->ErrorResult().Text(report.error);
                     }
                 });
+
             if (!started)
             {
                 StartButton().IsEnabled(true);
