@@ -1,0 +1,45 @@
+<Page
+    x:Class="FixBot.UI.DiagnosticPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    NavigationCacheMode="Required">
+
+    <ScrollViewer>
+        <StackPanel Padding="28" Spacing="16">
+            <TextBlock Text="Diagnostic du PC"
+                       FontSize="28"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="Lance une analyse locale du disque, de la mémoire, des processus, du démarrage, des pilotes et des fichiers temporaires."
+                       TextWrapping="Wrap"
+                       FontSize="15" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button x:Name="StartButton"
+                        Content="Lancer le diagnostic"
+                        Click="StartDiagnostic_Click" />
+                <Button x:Name="CancelButton"
+                        Content="Annuler"
+                        IsEnabled="False"
+                        Click="CancelDiagnostic_Click" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText"
+                       Text="En attente"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap" />
+            <ProgressBar x:Name="ProgressIndicator"
+                         IsIndeterminate="False"
+                         Visibility="Collapsed"
+                         Height="6" />
+            <TextBlock Text="Résultat"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       Margin="0,8,0,0" />
+            <TextBox x:Name="ReportText"
+                     IsReadOnly="True"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="280"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Disabled" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>
