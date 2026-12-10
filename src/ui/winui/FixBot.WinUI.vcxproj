@@ -102,6 +102,7 @@
     <ClInclude Include="DiagnosticController.h" />
     <ClInclude Include="DashboardController.h" />
     <ClInclude Include="RepairController.h" />
+    <ClInclude Include="AdviceHistoryController.h" />
     <ClInclude Include="DiagnosticPage.xaml.h" />
     <ClInclude Include="AdviceHistoryPage.xaml.h" />
     <ClInclude Include="RepairsPage.xaml.h" />
@@ -112,6 +113,7 @@
     <ClCompile Include="DiagnosticController.cpp" />
     <ClCompile Include="DashboardController.cpp" />
     <ClCompile Include="RepairController.cpp" />
+    <ClCompile Include="AdviceHistoryController.cpp" />
     <ClCompile Include="DiagnosticPage.xaml.cpp" />
     <ClCompile Include="AdviceHistoryPage.xaml.cpp" />
     <ClCompile Include="RepairsPage.xaml.cpp" />
