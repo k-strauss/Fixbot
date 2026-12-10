@@ -71,6 +71,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>psapi.lib;advapi32.lib;setupapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
 
@@ -86,9 +87,19 @@
     <ClInclude Include="MainWindow.xaml.h" />
     <ClInclude Include="NavigationSection.h" />
     <ClInclude Include="NavigationContent.h" />
+    <ClInclude Include="DiagnosticController.h" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="App.xaml.cpp" />
     <ClCompile Include="MainWindow.xaml.cpp" />
+    <ClCompile Include="DiagnosticController.cpp" />
+    <ClCompile Include="..\\..\\core\\DiagnosticService.cpp" />
+    <ClCompile Include="..\\..\\core\\SystemInfo.cpp" />
+    <ClCompile Include="..\\..\\modules\\RamScanner.cpp" />
+    <ClCompile Include="..\\..\\modules\\StartupScanner.cpp" />
+    <ClCompile Include="..\\..\\modules\\DriverScanner.cpp" />
+    <ClCompile Include="..\\..\\modules\\TempScanner.cpp" />
+    <ClCompile Include="..\\..\\modules\\AdviceEngine.cpp" />
+    <ClCompile Include="..\\..\\modules\\HistoryStore.cpp" />
   </ItemGroup>
 
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
