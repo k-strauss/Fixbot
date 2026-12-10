@@ -107,7 +107,7 @@ namespace FixBot::UI
                     catch (...)
                     {
                         report.cancelled = state->cancellationRequested.load();
-                        report.advice = L"Une erreur inattendue a interrompu le diagnostic.";
+                        report.error = L"Une erreur inattendue a interrompu le diagnostic.";
                     }
 
                     state->running.store(false);
