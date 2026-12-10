@@ -12,12 +12,21 @@ namespace FixBot
 {
     std::wstring DiagnosticReport::ToDisplayText() const
     {
-        return L"===== DISQUE =====\r\n" + disk +
+        std::wstring text =
+            L"===== DISQUE =====\r\n" + disk;
+        if (!diskWarning.empty())
+        {
+            text += L"\r\n\r\n===== AVERTISSEMENT DISQUE =====\r\n";
+            text += diskWarning;
+        }
+
+        text +=
             L"\r\n\r\n===== MEMOIRE RAM =====\r\n" + ram +
             L"\r\n\r\n===== PROCESSUS LES PLUS GOURMANDS =====\r\n" + processes +
             L"\r\n\r\n===== PROGRAMMES AU DEMARRAGE =====\r\n" + startup +
             L"\r\n\r\n===== PERIPHERIQUES ET PILOTES =====\r\n" + drivers +
             L"\r\n\r\n===== FICHIERS TEMPORAIRES =====\r\n" + temporaryFiles;
+        return text;
     }
 
     DiagnosticReport RunDiagnostics(
@@ -38,7 +47,12 @@ namespace FixBot
 
         notify(DiagnosticStage::Disk);
         if (cancelled()) return report;
-        report.disk = GetDiskInformation().report;
+        const auto disk = GetDiskInformation();
+        report.disk = disk.report;
+        if (!disk.operation.Succeeded())
+        {
+            report.diskWarning = disk.operation.message;
+        }
 
         notify(DiagnosticStage::Memory);
         if (cancelled()) return report;
