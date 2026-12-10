@@ -45,7 +45,7 @@ const wchar_t* StageText(FixBot::DiagnosticStage stage) {
  return L"Analyse en cours...";
 }
 void StartScan(HWND hwnd) {
- if(g_scanThread.joinable()) return;
+ if(g_scanThread.joinable() || g_repairThread.joinable()) return;
  g_cancelRequested=false;
  { std::lock_guard<std::mutex> lock(g_resultMutex); g_completedReport.reset(); }
  SetWindowTextW(g_status,L"Preparation de l'analyse...");
@@ -71,7 +71,7 @@ void CancelScan() {
  SetWindowTextW(g_status,L"Annulation demandee. Fin de l'etape en cours...");
 }
 void StartRepair(HWND hwnd,const std::wstring& label,std::function<std::wstring()> operation) {
- if(g_repairThread.joinable()) return;
+ if(g_repairThread.joinable() || g_scanThread.joinable()) return;
  EnableWindow(g_scanButton,FALSE);
  EnableWindow(g_cancelButton,FALSE);
  SetWindowTextW(g_status,label.c_str());
