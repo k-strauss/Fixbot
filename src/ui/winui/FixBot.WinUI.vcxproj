@@ -87,11 +87,11 @@
     <ClInclude Include="MainWindow.xaml.h" />
     <ClInclude Include="NavigationSection.h" />
     <ClInclude Include="NavigationContent.h" />
-    <ClInclude Include="DiagnosticController.h" />
+    <ClInclude Include="DiagnosticController.h" />\n    <ClInclude Include="DiagnosticPage.xaml.h" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="App.xaml.cpp" />
     <ClCompile Include="MainWindow.xaml.cpp" />
-    <ClCompile Include="DiagnosticController.cpp" />
+    <ClCompile Include="DiagnosticController.cpp" />\n    <ClCompile Include="DiagnosticPage.xaml.cpp" />
     <ClCompile Include="..\\..\\core\\DiagnosticService.cpp" />
     <ClCompile Include="..\\..\\core\\SystemInfo.cpp" />
     <ClCompile Include="..\\..\\modules\\RamScanner.cpp" />
