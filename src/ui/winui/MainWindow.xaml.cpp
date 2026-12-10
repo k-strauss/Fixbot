@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "MainWindow.xaml.h"
+#include "NavigationSection.h"
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
@@ -27,21 +28,40 @@ namespace winrt::FixBot::UI::implementation
         }
 
         auto tag = unbox_value_or<hstring>(item.Tag(), L"");
-        if (tag == L"Dashboard")
+        FixBot::UI::NavigationSection section{};
+        if (!FixBot::UI::TryParseNavigationSection(tag, section))
         {
-            ShowSection(L"Tableau de bord", L"Les indicateurs disque, RAM et processus seront ajoutes a la phase 5.");
+            ShowSection(
+                L"Section indisponible",
+                L"La destination selectionnee n'est pas reconnue.");
+            return;
         }
-        else if (tag == L"Diagnostics")
+
+        switch (section)
         {
-            ShowSection(L"Diagnostic", L"Les pages de diagnostic detaillees seront connectees aux services C++ a la phase 6.");
-        }
-        else if (tag == L"Repairs")
-        {
-            ShowSection(L"Reparations", L"Les actions securisees existantes seront presentees ici a la phase 7.");
-        }
-        else if (tag == L"Assistant")
-        {
-            ShowSection(L"Conseils et historique", L"Les conseils locaux et l'historique seront migres a la phase 8.");
+        case FixBot::UI::NavigationSection::Dashboard:
+            ShowSection(
+                L"Tableau de bord",
+                L"Les indicateurs disque, RAM et processus seront ajoutes a la phase 5.");
+            break;
+
+        case FixBot::UI::NavigationSection::Diagnostics:
+            ShowSection(
+                L"Diagnostic",
+                L"Les pages de diagnostic detaillees seront connectees aux services C++ a la phase 6.");
+            break;
+
+        case FixBot::UI::NavigationSection::Repairs:
+            ShowSection(
+                L"Reparations",
+                L"Les actions securisees existantes seront presentees ici a la phase 7.");
+            break;
+
+        case FixBot::UI::NavigationSection::AdviceAndHistory:
+            ShowSection(
+                L"Conseils et historique",
+                L"Les conseils locaux et l'historique seront migres a la phase 8.");
+            break;
         }
     }
 
