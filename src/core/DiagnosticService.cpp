@@ -20,29 +20,57 @@ namespace FixBot
             L"\r\n\r\n===== FICHIERS TEMPORAIRES =====\r\n" + temporaryFiles;
     }
 
-    DiagnosticReport RunDiagnostics()
+    DiagnosticReport RunDiagnostics(
+        const std::atomic_bool& cancellationRequested,
+        const DiagnosticProgress& progress)
     {
         DiagnosticReport report;
-        const SystemInfoResult disk = GetDiskInformation();
-        report.disk = disk.report;
+        const auto cancelled = [&]()
+        {
+            report.cancelled = cancellationRequested.load();
+            return report.cancelled;
+        };
+        const auto notify = [&](DiagnosticStage stage)
+        {
+            if (progress)
+                progress(stage);
+        };
+
+        notify(DiagnosticStage::Disk);
+        if (cancelled()) return report;
+        report.disk = GetDiskInformation().report;
+
+        notify(DiagnosticStage::Memory);
+        if (cancelled()) return report;
         report.ram = GetRamInformation();
+
+        notify(DiagnosticStage::Processes);
+        if (cancelled()) return report;
         report.processes = GetTopMemoryProcesses(8);
+
+        notify(DiagnosticStage::Startup);
+        if (cancelled()) return report;
         report.startup = GetStartupPrograms();
+
+        notify(DiagnosticStage::Drivers);
+        if (cancelled()) return report;
         report.drivers = GetDriverInformation();
+
+        notify(DiagnosticStage::TemporaryFiles);
+        if (cancelled()) return report;
         report.temporaryFiles = GetTemporaryFilesInformation();
 
+        notify(DiagnosticStage::Advice);
+        if (cancelled()) return report;
         report.advice = GetLocalAdvice(
-            report.disk,
-            report.ram,
-            report.processes,
-            report.startup,
-            report.drivers,
-            report.temporaryFiles);
+            report.disk, report.ram, report.processes,
+            report.startup, report.drivers, report.temporaryFiles);
 
+        notify(DiagnosticStage::History);
+        if (cancelled()) return report;
         const std::wstring summary =
             report.ToDisplayText() +
             L"\r\n\r\n===== CONSEILS =====\r\n" + report.advice;
-
         report.historySaved = SaveHistoryEntry(L"Analyse", summary);
         return report;
     }
