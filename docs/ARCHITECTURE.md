@@ -111,3 +111,8 @@ aussi ce modele, avec des regles d'annulation adaptees a chaque operation.
 - Les reparations ne proposent pas d'annulation en cours d'execution : une interruption arbitraire d'une operation destructive ou du Registre n'est pas sure. La fermeture attend la fin du travail en cours.
 
 L'annulation du diagnostic reste cooperative entre scanners ; les scanners existants ne sont pas interrompus au milieu d'un appel. La compilation CI et les tests interactifs Windows 10/11 doivent encore valider le comportement.
+
+
+### Retour d'etat de l'historique pour les reparations
+
+Le thread de reparation conserve separement le resultat de l'action et le statut de sauvegarde de l'historique. Une panne d'ecriture ne masque donc pas le resultat de l'action ; l'interface affiche un avertissement distinct. L'appel d'historique est protege contre les exceptions inattendues.
