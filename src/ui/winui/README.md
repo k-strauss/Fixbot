@@ -41,3 +41,14 @@ service C++ existant. Les rappels de progression et de fin sont renvoyes au
 thread UI. L'annulation reste cooperative entre les etapes des scanners.
 Cette page n'a pas encore ete compilee ni executee ; la validation est
 volontairement reservee a la phase finale.
+
+
+## Pages de navigation WinUI
+
+Les quatre destinations du menu ouvrent maintenant chacune une page XAML :
+`DashboardPage`, `DiagnosticPage`, `RepairsPage` et
+`AdviceHistoryPage`. Le tableau de bord est la page d'accueil. La page
+Diagnostic est deja raccordee au service C++ asynchrone ; les trois autres
+pages disposent de leur structure graphique et seront connectees aux
+fonctionnalites dans les phases 5, 7 et 8. Elles ne remplacent ni ne suppriment
+les modules existants.
