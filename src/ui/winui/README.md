@@ -100,3 +100,6 @@ puis affichées dans une section dédiée du rapport. Les exceptions de démarra
 (DispatcherQueue ou création du thread) restent traitées par la page. Ces
 changements ont été relus statiquement uniquement ; aucune compilation n'a
 été lancée.
+
+
+La page Diagnostic couvre aussi les exceptions inattendues au démarrage du contrôleur : les commandes et l'indicateur de progression sont restaurés et un message explicite est affiché. La vérification reste statique jusqu'à la phase finale.
