@@ -106,3 +106,8 @@ La page Diagnostic rétablit maintenant son état visuel aussi lorsqu'une except
 ## Remontee des erreurs de lecture du disque
 
 GetDiskInformation renvoie un SystemInfoResult qui contient un statut structure et un message d'erreur. RunDiagnostics ne jette plus ce statut : si la lecture du volume echoue, le message est copie dans DiagnosticReport::diskWarning et ajoute au texte du rapport. Les autres etapes continuent, ce qui permet de conserver un diagnostic partiel utile. La compilation et les essais restent reportes a la phase finale.
+
+
+## Cloture de la phase 4
+
+Le socle de l'interface WinUI 3 est structure et relie au service de diagnostic : App et MainWindow, NavigationView, quatre pages XAML, adaptateur asynchrone et retour des resultats sur le DispatcherQueue. Le contrat NavigationSection est explicitement inclus par le gestionnaire de navigation. Les pages non diagnostiques restent des coquilles d'interface jusqu'aux phases fonctionnelles correspondantes. Cette cloture est basee sur une revue statique des fichiers et references du projet ; aucune compilation ou execution n'a ete lancee. La verification effective attend la phase finale.
