@@ -12,6 +12,9 @@ namespace winrt::FixBot::UI::implementation
             Microsoft::UI::Xaml::Controls::NavigationView const& sender,
             Microsoft::UI::Xaml::Controls::NavigationViewSelectionChangedEventArgs const& args);
 
+        void ThemeSelection_SelectionChanged(
+            Windows::Foundation::IInspectable const& sender,
+            Microsoft::UI::Xaml::Controls::SelectionChangedEventArgs const& args);
     };
 }
 
