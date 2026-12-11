@@ -13,3 +13,5 @@ Retry after importing Microsoft.UI.Xaml.idl to resolve WinUI runtime classes.
 Retry after adding Microsoft.UI.Xaml.winmd as a direct C++/WinRT metadata reference.
 
 Retry after referencing Microsoft.UI and Microsoft.UI.Xaml WinMD files from the Windows App SDK package.
+
+Run build with WinUI metadata path diagnostics.
