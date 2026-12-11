@@ -36,8 +36,11 @@ jobs:
           }
           Get-Item $exe | Format-List FullName, Length, LastWriteTime
 
-      - name: Restaurer et compiler FixBot WinUI 3 en Release
-        run: msbuild src/ui/winui/FixBot.WinUI.vcxproj /m /restore /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+      - name: Restaurer les packages natifs WinUI 3
+        run: nuget restore src/ui/winui/packages.config -PackagesDirectory src/ui/winui/packages -NonInteractive
+
+      - name: Compiler FixBot WinUI 3 en Release
+        run: msbuild src/ui/winui/FixBot.WinUI.vcxproj /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
 
       - name: Verifier FixBot WinUI 3
         shell: pwsh
