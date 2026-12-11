@@ -1,6 +1,6 @@
 #pragma once
 
-#include "RepairsPage.g.h"
+#include "RepairsPage.xaml.g.h"
 #include "RepairController.h"
 
 #include <string>
