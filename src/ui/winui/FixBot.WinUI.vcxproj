@@ -54,12 +54,12 @@
 
   <ItemGroup>
     <Reference Include="Microsoft.UI">
-      <HintPath>$(MSBuildThisFileDirectory)packages\\Microsoft.WindowsAppSDK.2.7.0\\lib\\uap10.0\\Microsoft.UI.winmd</HintPath>
+      <HintPath>$(MSBuildThisFileDirectory)packages\\Microsoft.WindowsAppSDK.InteractiveExperiences.2.7.0\\metadata\\10.0.17763.0\\Microsoft.UI.winmd</HintPath>
       <WinMDFile>true</WinMDFile>
       <CopyLocal>false</CopyLocal>
     </Reference>
     <Reference Include="Microsoft.UI.Xaml">
-      <HintPath>$(MSBuildThisFileDirectory)packages\\Microsoft.WindowsAppSDK.2.7.0\\lib\\uap10.0\\Microsoft.UI.Xaml.winmd</HintPath>
+      <HintPath>$(MSBuildThisFileDirectory)packages\\Microsoft.WindowsAppSDK.WinUI.2.7.0\\metadata\\Microsoft.UI.Xaml.winmd</HintPath>
       <WinMDFile>true</WinMDFile>
       <CopyLocal>false</CopyLocal>
     </Reference>
