@@ -1,3 +1,5 @@
 Retry final WinUI build with UAP10.0 target framework moniker.
 
 Final WinUI validation retry: NuGet native target moniker.
+
+Retry after moving UAP target properties after Microsoft.Cpp.targets.
