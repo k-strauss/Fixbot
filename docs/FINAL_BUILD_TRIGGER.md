@@ -27,3 +27,5 @@ Retry after removing unsupported Window Title XAML attribute.
 Retry after declaring Window.Content explicitly.
 
 Retry after correcting the C++/WinRT executable path quoting.
+
+Retry after pointing CppWinRTPath at the NuGet bin directory.
