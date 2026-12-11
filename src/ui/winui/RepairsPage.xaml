@@ -3,38 +3,38 @@
     x:Class="FixBot.UI.RepairsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Padding="28" Spacing="16">
-            <TextBlock Text="Centre de réparations" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Text="Centre de réparations" Style="{StaticResource FixBotPageTitleStyle}" />
             <TextBlock Text="Chaque opération demande une confirmation et s'exécute en arrière-plan. Les actions restent limitées aux protections déjà présentes dans FixBot." FontSize="15" TextWrapping="Wrap" />
-            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Corbeille Windows" FontSize="19" FontWeight="SemiBold" />
+                    <TextBlock Text="Corbeille Windows" Style="{StaticResource FixBotSectionTitleStyle}" />
                     <TextBlock Text="Vide la Corbeille Windows. Cette action est définitive pour les éléments concernés." TextWrapping="Wrap" />
-                    <Button x:Name="EmptyRecycleBinButton" Content="Vider la Corbeille" Click="EmptyRecycleBin_Click" HorizontalAlignment="Left" />
+                    <Button x:Name="EmptyRecycleBinButton" Content="Vider la Corbeille" Click="EmptyRecycleBin_Click" HorizontalAlignment="Left" AccessKey="V" />
                 </StackPanel>
             </Border>
-            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Fichiers temporaires" FontSize="19" FontWeight="SemiBold" />
+                    <TextBlock Text="Fichiers temporaires" Style="{StaticResource FixBotSectionTitleStyle}" />
                     <TextBlock Text="Nettoie uniquement les fichiers directement présents dans les dossiers temporaires prévus, âgés d'au moins sept jours. Les sous-dossiers, liens et fichiers protégés sont ignorés." TextWrapping="Wrap" />
-                    <Button x:Name="CleanTemporaryFilesButton" Content="Nettoyer les fichiers temporaires" Click="CleanTemporaryFiles_Click" HorizontalAlignment="Left" />
+                    <Button x:Name="CleanTemporaryFilesButton" Content="Nettoyer les fichiers temporaires" Click="CleanTemporaryFiles_Click" HorizontalAlignment="Left" AccessKey="T" />
                 </StackPanel>
             </Border>
-            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Programmes au démarrage" FontSize="19" FontWeight="SemiBold" />
+                    <TextBlock Text="Programmes au démarrage" Style="{StaticResource FixBotSectionTitleStyle}" />
                     <TextBlock Text="Saisis le nom exact d'une valeur détectée dans le diagnostic. La modification concerne uniquement le profil Windows actuel (Run / RunOnce) et conserve une sauvegarde pour restauration." TextWrapping="Wrap" />
-                    <TextBox x:Name="StartupEntryName" Header="Nom exact de l'entrée" PlaceholderText="Nom affiché dans le diagnostic" />
+                    <TextBox x:Name="StartupEntryName" Header="Nom exact de l'entrée" PlaceholderText="Nom affiché dans le diagnostic" AutomationProperties.Name="Nom exact de l'entrée du démarrage" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button x:Name="DisableStartupButton" Content="Désactiver" Click="DisableStartup_Click" />
-                        <Button x:Name="RestoreStartupButton" Content="Restaurer" Click="RestoreStartup_Click" />
+                        <Button x:Name="DisableStartupButton" Content="Désactiver" Click="DisableStartup_Click" AccessKey="D" />
+                        <Button x:Name="RestoreStartupButton" Content="Restaurer" Click="RestoreStartup_Click" AccessKey="R" />
                     </StackPanel>
                 </StackPanel>
             </Border>
-            <ProgressBar x:Name="RepairProgress" IsIndeterminate="True" Visibility="Collapsed" />
-            <TextBlock x:Name="RepairStatus" Text="Aucune opération en cours." FontWeight="SemiBold" TextWrapping="Wrap" />
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="16">
+            <ProgressBar x:Name="RepairProgress" IsIndeterminate="True" Visibility="Collapsed" AutomationProperties.Name="Progression de la réparation" />
+            <TextBlock x:Name="RepairStatus" Text="Aucune opération en cours." FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <TextBlock x:Name="RepairResult" Text="Le résultat de la dernière opération apparaîtra ici." TextWrapping="Wrap" />
             </Border>
         </StackPanel>
