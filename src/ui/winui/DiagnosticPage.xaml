@@ -4,65 +4,65 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     NavigationCacheMode="Required">
 
-    <ScrollViewer>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Padding="28" Spacing="16">
             <StackPanel Spacing="4">
-                <TextBlock Text="Diagnostics détaillés" FontSize="28" FontWeight="SemiBold" />
+                <TextBlock Text="Diagnostics détaillés" Style="{StaticResource FixBotPageTitleStyle}" />
                 <TextBlock Text="Analyse les composants de ton PC. Chaque rubrique présente son propre résultat. Le diagnostic est local et ne modifie pas les paramètres du système."
                            TextWrapping="Wrap" FontSize="15" />
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <Button x:Name="StartButton" Content="Lancer le diagnostic" Click="StartDiagnostic_Click" />
-                <Button x:Name="CancelButton" Content="Annuler" IsEnabled="False" Click="CancelDiagnostic_Click" />
+                <Button x:Name="StartButton" Content="Lancer le diagnostic" Click="StartDiagnostic_Click" AccessKey="L" />
+                <Button x:Name="CancelButton" Content="Annuler" IsEnabled="False" Click="CancelDiagnostic_Click" AccessKey="N" />
             </StackPanel>
-            <TextBlock x:Name="StatusText" Text="En attente" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <ProgressBar x:Name="ProgressIndicator" IsIndeterminate="False" Visibility="Collapsed" Height="6" />
+            <TextBlock x:Name="StatusText" Text="En attente" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <ProgressBar x:Name="ProgressIndicator" IsIndeterminate="False" Visibility="Collapsed" Height="6" AutomationProperties.Name="Progression du diagnostic" />
 
-            <Border Padding="16" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="STOCKAGE" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
                     <TextBlock x:Name="DiskResult" Text="Aucun résultat. Lance un diagnostic." TextWrapping="Wrap" />
                     <TextBlock x:Name="DiskWarning" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
                 </StackPanel>
             </Border>
-            <Border Padding="16" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="MÉMOIRE RAM" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
                     <TextBlock x:Name="RamResult" Text="En attente du diagnostic." TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
-            <Border Padding="16" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="PROCESSUS" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
                     <TextBlock x:Name="ProcessesResult" Text="En attente du diagnostic." TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
-            <Border Padding="16" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="PROGRAMMES AU DÉMARRAGE" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
                     <TextBlock x:Name="StartupResult" Text="En attente du diagnostic." TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
-            <Border Padding="16" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="PÉRIPHÉRIQUES ET PILOTES" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
                     <TextBlock x:Name="DriversResult" Text="En attente du diagnostic." TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
-            <Border Padding="16" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="FICHIERS TEMPORAIRES" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
                     <TextBlock x:Name="TemporaryFilesResult" Text="En attente du diagnostic." TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
-            <Border Padding="16" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Border Style="{StaticResource FixBotCardStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="CONSEILS" FontSize="12" FontWeight="SemiBold" Opacity="0.7" />
                     <TextBlock x:Name="AdviceResult" Text="Les conseils apparaîtront après le diagnostic." TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
-            <TextBlock x:Name="ErrorResult" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+            <TextBlock x:Name="ErrorResult" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
     </ScrollViewer>
 </Page>
