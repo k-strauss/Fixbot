@@ -134,3 +134,17 @@ La page `RepairsPage` expose les operations deja disponibles dans `modules/Repai
 ## Etape 9 : presentation et accessibilite WinUI
 
 App.xaml definit des ressources communes pour les titres de page, les titres de section et les cartes. Les dictionnaires de theme exposent des couleurs adaptees au mode clair, sombre ou systeme. MainWindow offre un selecteur de theme qui applique RequestedTheme a la racine de l'interface. Les pages reutilisent les styles communs, gardent le defilement vertical et declarent des raccourcis clavier ainsi que des noms et annonces d'accessibilite pour les commandes et etats importants. Cette etape concerne la presentation ; elle ne modifie pas les services C++ ni les actions systeme. Compilation et tests reportes a la phase finale.
+
+
+## Etape 10 : securisation du journal et revue de compatibilite
+
+`HistoryStore` applique une limite de 8 Mio a la lecture et a l'ajout. Avant
+lecture/ecriture, le handle est ouvert sans suivre les points de reanalyse et
+l'objet est verifie pour refuser les repertoires et points de reanalyse. Le
+dossier local `FixBot` est egalement refuse s'il est un point de reanalyse.
+Quand le plafond est atteint, `SaveHistoryEntry` renvoie un echec plutot que
+d'agrandir indefiniment le fichier ; aucune rotation ni suppression automatique
+n'est effectuee. La cible WinUI declare Windows SDK 10.0.26100.0, minimum
+10.0.19041.0, x64, MSVC v143 et C++17. Cette declaration doit etre confirmee
+par la compilation finale et des essais sur Windows 10/11. La revue reste
+statique ; les limites et risques ouverts sont detailles dans `SECURITY.md`.
