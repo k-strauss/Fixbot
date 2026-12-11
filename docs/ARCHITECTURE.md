@@ -129,3 +129,8 @@ La page `RepairsPage` expose les operations deja disponibles dans `modules/Repai
 ## Etape 8 : service Conseils et historique
 
 `AdviceHistoryController` expose deux operations asynchrones : lecture du journal local via `GetHistoryInformation(25)`, et actualisation des conseils via `RunDiagnostics`. Cette seconde operation relance les scanners existants, reutilise `GetLocalAdvice` (moteur local a regles) et conserve l'enregistrement de l'analyse dans `HistoryStore`. Les resultats sont renvoyes au thread UI par `DispatcherQueue`. L'interface distingue l'indisponibilite des conseils, l'etat de l'historique et l'echec eventuel de sauvegarde. Aucun acces reseau n'est ajoute. Compilation et tests reportes a la phase finale.
+
+
+## Etape 9 : presentation et accessibilite WinUI
+
+App.xaml definit des ressources communes pour les titres de page, les titres de section et les cartes. Les dictionnaires de theme exposent des couleurs adaptees au mode clair, sombre ou systeme. MainWindow offre un selecteur de theme qui applique RequestedTheme a la racine de l'interface. Les pages reutilisent les styles communs, gardent le defilement vertical et declarent des raccourcis clavier ainsi que des noms et annonces d'accessibilite pour les commandes et etats importants. Cette etape concerne la presentation ; elle ne modifie pas les services C++ ni les actions systeme. Compilation et tests reportes a la phase finale.
