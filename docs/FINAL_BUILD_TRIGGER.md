@@ -33,3 +33,5 @@ Retry after pointing CppWinRTPath at the NuGet bin directory.
 Retry after adding Microsoft.Web.WebView2 Core metadata reference.
 
 Retry after setting XamlNamespace to Microsoft.UI.Xaml.
+
+Retry after applying the WinUI namespace override after SDK targets imports.
