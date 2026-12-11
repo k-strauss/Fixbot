@@ -2,7 +2,7 @@
     x:Class="FixBot.UI.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="FixBot">
+>
 
     <Grid x:Name="RootLayout" RowSpacing="0">
         <Grid.RowDefinitions>
