@@ -15,6 +15,11 @@
     <ProjectGuid>{B18A2B31-3C2B-4A10-9B22-9C9C7D6E4A21}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
     <RootNamespace>FixBot.UI</RootNamespace>
+    <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
+    <MinimalCoreWin>true</MinimalCoreWin>
+    <ApplicationType>Windows Store</ApplicationType>
+    <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
+    <AppContainerApplication>false</AppContainerApplication>
     <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
     <WindowsTargetPlatformMinVersion>10.0.19041.0</WindowsTargetPlatformMinVersion>
     <ProjectName>FixBot.WinUI</ProjectName>
@@ -76,12 +81,12 @@
   </ItemDefinitionGroup>
 
   <ItemGroup>
-    <ApplicationDefinition Include="App.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </ApplicationDefinition>
-    <Page Include="MainWindow.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="MainWindow.xaml" />
+    <Page Include="DiagnosticPage.xaml" />
+    <Page Include="AdviceHistoryPage.xaml" />
+    <Page Include="RepairsPage.xaml" />
+    <Page Include="DashboardPage.xaml" />
     <Page Include="DiagnosticPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -118,6 +123,7 @@
     <ClCompile Include="AdviceHistoryPage.xaml.cpp" />
     <ClCompile Include="RepairsPage.xaml.cpp" />
     <ClCompile Include="DashboardPage.xaml.cpp" />
+    <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
     <ClCompile Include="..\..\core\DiagnosticService.cpp" />
     <ClCompile Include="..\..\core\SystemInfo.cpp" />
     <ClCompile Include="..\..\core\DashboardService.cpp" />
@@ -128,6 +134,10 @@
     <ClCompile Include="..\..\modules\AdviceEngine.cpp" />
     <ClCompile Include="..\..\modules\HistoryStore.cpp" />
     <ClCompile Include="..\..\modules\Repair.cpp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Midl Include="Project.idl" />
   </ItemGroup>
 
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
