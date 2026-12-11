@@ -1,10 +1,11 @@
 name: Build Windows
 
 on:
-  # Les compilations automatiques sont volontairement suspendues pendant
-  # les phases de developpement. Lancer ce workflow manuellement lors de
-  # la phase finale, une fois toutes les fonctionnalites terminees.
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/FINAL_BUILD_TRIGGER.md'
 
 permissions:
   contents: read
