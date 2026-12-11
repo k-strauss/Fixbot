@@ -67,6 +67,7 @@
     <OutDir>$(MSBuildThisFileDirectory)..\..\..\build\WinUI\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(MSBuildThisFileDirectory)..\..\..\build\obj\WinUI\$(Platform)\$(Configuration)\</IntDir>
     <CppWinRTOptimized>true</CppWinRTOptimized>
+    <XamlNamespace>Microsoft.UI.Xaml</XamlNamespace>
     <CppWinRTPath>$(MSBuildThisFileDirectory)packages\Microsoft.Windows.CppWinRT.2.0.250303.1\bin\</CppWinRTPath>
   </PropertyGroup>
 
