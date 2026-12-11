@@ -55,7 +55,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <TargetFrameworks>UAP,Version=v10.0</TargetFrameworks>
+    <TargetFrameworks>UAP10.0</TargetFrameworks>
     <OutDir>$(MSBuildThisFileDirectory)..\..\..\build\WinUI\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(MSBuildThisFileDirectory)..\..\..\build\obj\WinUI\$(Platform)\$(Configuration)\</IntDir>
     <CppWinRTOptimized>true</CppWinRTOptimized>
