@@ -125,3 +125,33 @@ Le fichier produit est `FixBot.exe` (389 632 octets), embarque seul dans l'artef
 Le runner etait Windows Server 2025. Ce resultat valide la compilation, pas les essais
 fonctionnels sur Windows 10/11. L'interface, les actions de reparation et les comportements
 selon les permissions doivent encore etre testes sur ces versions de Windows.
+
+
+## Etape 10 - durcissement complementaire et compatibilite
+
+Date de revue : 2026-12-11
+
+### Corrections appliquees a l'historique local
+
+- La taille maximale du journal est maintenant bornee a 8 Mio aussi lors de l'ecriture. Si une nouvelle entree depasserait cette limite, l'ecriture est refusee et l'appelant recoit un echec ; les anciennes entrees ne sont pas effacees automatiquement.
+- Le lecteur et l'ecrivain ouvrent le fichier avec `FILE_FLAG_OPEN_REPARSE_POINT` et refusent les objets qui sont des repertoires ou des points de reanalyse.
+- Le dossier `FixBot` sous `%LOCALAPPDATA%` est refuse s'il est lui-meme un point de reanalyse.
+- Le lecteur conserve sa limite de 8 Mio et ses controles de taille/alignement UTF-16.
+
+### Revue statique de compatibilite
+
+- Le projet WinUI cible le SDK Windows 10.0.26100.0 et declare une version minimale 10.0.19041.0 (Windows 10 version 2004). Cela exprime la cible de compilation et le minimum declare ; ce n'est pas une preuve d'execution sur chaque edition de Windows.
+- Le projet reste x64 et utilise MSVC v143, C++17 et Windows App SDK 2.7.0.
+- Les operations de diagnostic et de reparation WinUI passent par des threads de travail ; l'annulation des diagnostics reste cooperative entre les etapes et ne peut pas interrompre un scanner au milieu d'un appel.
+- Les actions de reparation conservent leurs confirmations et leurs limites fonctionnelles documentees.
+
+### Limites restant ouvertes avant livraison
+
+- Cette etape est une revue statique des sources et configurations ; aucun build, test automatise, test de permissions ou test sur machine Windows 10/11 n'a ete lance.
+- Le parcours du scanner temporaire reste expose a certains changements concurrents de repertoires pendant l'analyse ; les erreurs de `FindNextFileW` ne sont pas toutes comptabilisees.
+- Le journal n'a pas de rotation automatique ni de synchronisation multi-instance. Une fois la limite atteinte, les nouveaux evenements ne sont plus sauvegardes tant que l'utilisateur n'a pas gere le fichier local.
+- La desactivation du demarrage reste limitee aux cles Run/RunOnce du profil courant.
+- Vider la Corbeille reste une action irreversible apres confirmation.
+- Les pages et le comportement de theme/accessibilite doivent etre verifies sur de vraies machines et avec clavier/lecteur d'ecran.
+
+Cette revue ne constitue ni une certification de securite ni une garantie de compatibilite. Les validations dynamiques sont reservees a la phase finale.
