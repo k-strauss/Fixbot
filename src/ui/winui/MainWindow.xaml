@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 >
 
-    <Grid x:Name="RootLayout" RowSpacing="0">
+    <Window.Content>
+        <Grid x:Name="RootLayout" RowSpacing="0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -58,5 +59,6 @@
 
             <Frame x:Name="ContentFrame" />
         </NavigationView>
-    </Grid>
+        </Grid>
+    </Window.Content>
 </Window>
