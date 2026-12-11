@@ -55,4 +55,22 @@ namespace winrt::FixBot::UI::implementation
         }
     }
 
+    void MainWindow::ThemeSelection_SelectionChanged(
+        IInspectable const&,
+        SelectionChangedEventArgs const&)
+    {
+        const auto index = ThemeSelection().SelectedIndex();
+        ElementTheme theme = ElementTheme::Default;
+
+        if (index == 1)
+        {
+            theme = ElementTheme::Light;
+        }
+        else if (index == 2)
+        {
+            theme = ElementTheme::Dark;
+        }
+
+        RootLayout().RequestedTheme(theme);
+    }
 }
