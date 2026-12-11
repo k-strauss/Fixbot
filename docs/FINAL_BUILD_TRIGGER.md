@@ -19,3 +19,5 @@ Run build with WinUI metadata path diagnostics.
 Retry after correcting the restored WinUI metadata directory references.
 
 Retry after adding Microsoft.Windows.ApplicationModel.Resources WinMD dependency.
+
+Retry after referencing all public Windows App SDK metadata files.
