@@ -10,6 +10,16 @@
 
 namespace
 {
+    constexpr LONGLONG kMaxHistoryBytes = 8LL * 1024LL * 1024LL;
+
+    bool IsSafeRegularFile(HANDLE file)
+    {
+        BY_HANDLE_FILE_INFORMATION info = {};
+        if (!GetFileInformationByHandle(file, &info))
+            return false;
+        return (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) == 0;
+    }
+
     std::wstring GetHistoryFilePath()
     {
         wchar_t localAppData[MAX_PATH] = {};
@@ -107,15 +117,16 @@ namespace FixBot
             FILE_SHARE_READ,
             nullptr,
             OPEN_ALWAYS,
-            FILE_ATTRIBUTE_NORMAL,
+            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT,
             nullptr);
 
         if (file == INVALID_HANDLE_VALUE)
             return false;
 
         LARGE_INTEGER size = {};
+        const bool safeFile = IsSafeRegularFile(file);
         const bool gotSize = GetFileSizeEx(file, &size) != FALSE;
-        bool success = gotSize;
+        bool success = safeFile && gotSize && size.QuadPart >= 0 && size.QuadPart <= kMaxHistoryBytes;
 
         if (success && size.QuadPart == 0)
         {
@@ -130,9 +141,11 @@ namespace FixBot
 
         if (success)
         {
-            const DWORD byteCount = static_cast<DWORD>(
-                line.size() * sizeof(wchar_t));
-            success = WriteAll(file, line.data(), byteCount);
+            const unsigned long long byteCount =
+                static_cast<unsigned long long>(line.size()) * sizeof(wchar_t);
+            success = byteCount <= static_cast<unsigned long long>(kMaxHistoryBytes - size.QuadPart);
+            if (success)
+                success = WriteAll(file, line.data(), static_cast<DWORD>(byteCount));
         }
 
         if (success)
@@ -157,7 +170,7 @@ namespace FixBot
             FILE_SHARE_READ | FILE_SHARE_WRITE,
             nullptr,
             OPEN_EXISTING,
-            FILE_ATTRIBUTE_NORMAL,
+            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT,
             nullptr);
 
         if (file == INVALID_HANDLE_VALUE)
@@ -168,8 +181,8 @@ namespace FixBot
         }
 
         LARGE_INTEGER size = {};
-        if (!GetFileSizeEx(file, &size) || size.QuadPart <= 0 ||
-            size.QuadPart > 8 * 1024 * 1024 ||
+        if (!IsSafeRegularFile(file) || !GetFileSizeEx(file, &size) || size.QuadPart <= 0 ||
+            size.QuadPart > kMaxHistoryBytes ||
             (size.QuadPart % sizeof(wchar_t)) != 0)
         {
             CloseHandle(file);
