@@ -104,3 +104,8 @@ La page Conseils et historique est maintenant reliee aux services C++ existants.
 ## Etape 9 : finition visuelle et accessibilite WinUI
 
 L'interface WinUI partage maintenant des ressources de presentation pour les titres, les cartes et leurs bordures, avec des couleurs adaptees aux themes clair et sombre. Un selecteur Apparence dans la fenetre principale permet de choisir le theme du systeme, clair ou sombre. Les quatre pages utilisent une presentation plus coherente, des zones de defilement explicites, des raccourcis clavier sur les commandes principales et des noms/annonces d'accessibilite pour les etats et indicateurs de progression. Les libelles initiaux de la page Conseils et historique ont aussi ete clarifies. Aucun build ni test n'a ete lance : la compilation reste reservee a la phase finale.
+
+
+## Etape 10 : securite et compatibilite
+
+Le journal local est maintenant limite a 8 Mio en lecture comme en ecriture. Les operations d'historique refusent les fichiers ou dossiers qui sont des points de reanalyse ou des repertoires, afin d'eviter de suivre un chemin redirige. Si la limite est atteinte, les nouveaux evenements ne sont pas ajoutes ; aucune ancienne entree n'est supprimee automatiquement. La revue a aussi consigne les cibles de compatibilite WinUI (SDK 10.0.26100.0, minimum declare 10.0.19041.0, x64/MSVC v143) et les limites qui restent a tester. Cette etape est une revue statique : aucune compilation ni execution n'a ete lancee.
