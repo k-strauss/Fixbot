@@ -39,6 +39,15 @@ jobs:
       - name: Restaurer les packages natifs WinUI 3
         run: nuget restore src/ui/winui/packages.config -PackagesDirectory src/ui/winui/packages -NonInteractive
 
+      - name: Diagnostiquer les metadonnees WinUI
+        shell: pwsh
+        run: |
+          Get-ChildItem src/ui/winui/packages -Recurse -Filter *.winmd | Select-Object -ExpandProperty FullName
+          Write-Host "Microsoft.UI.Xaml.winmd locations:"
+          Get-ChildItem src/ui/winui/packages -Recurse -Filter Microsoft.UI.Xaml.winmd | Select-Object -ExpandProperty FullName
+          Write-Host "Microsoft.UI.winmd locations:"
+          Get-ChildItem src/ui/winui/packages -Recurse -Filter Microsoft.UI.winmd | Select-Object -ExpandProperty FullName
+
       - name: Compiler FixBot WinUI 3 en Release
         run: msbuild src/ui/winui/FixBot.WinUI.vcxproj /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
 
