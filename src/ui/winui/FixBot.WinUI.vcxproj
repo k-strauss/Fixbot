@@ -53,6 +53,10 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
 
   <ItemGroup>
+    <Reference Include="$(MSBuildThisFileDirectory)packages\\Microsoft.Web.WebView2.1.0.4370.26\\lib\\Microsoft.Web.WebView2.Core.winmd">
+      <WinMDFile>true</WinMDFile>
+      <CopyLocal>false</CopyLocal>
+    </Reference>
     <Reference Include="$(MSBuildThisFileDirectory)packages\\Microsoft.WindowsAppSDK.*.2.7.0\\metadata\\**\\*.winmd">
       <WinMDFile>true</WinMDFile>
       <CopyLocal>false</CopyLocal>
