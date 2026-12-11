@@ -99,3 +99,8 @@ La page Reparations est maintenant reliee aux actions C++ existantes : vider la 
 ## Etape 8 : conseils locaux et historique WinUI
 
 La page Conseils et historique est maintenant reliee aux services C++ existants. Le bouton d'actualisation des conseils lance une nouvelle analyse locale en arriere-plan et presente les recommandations issues de l'engine a regles ; le bouton d'historique lit les 25 evenements les plus recents du journal local. L'analyse conserve le comportement existant qui enregistre le rapport dans l'historique. La page affiche separement le statut et avertit si l'enregistrement de l'analyse echoue. Aucun service distant, modele en ligne ou transmission reseau n'est ajoute. Le controleur est reference dans le projet WinUI. Aucun build ni test n'a ete lance ; la compilation reste reservee a la phase finale.
+
+
+## Etape 9 : finition visuelle et accessibilite WinUI
+
+L'interface WinUI partage maintenant des ressources de presentation pour les titres, les cartes et leurs bordures, avec des couleurs adaptees aux themes clair et sombre. Un selecteur Apparence dans la fenetre principale permet de choisir le theme du systeme, clair ou sombre. Les quatre pages utilisent une presentation plus coherente, des zones de defilement explicites, des raccourcis clavier sur les commandes principales et des noms/annonces d'accessibilite pour les etats et indicateurs de progression. Les libelles initiaux de la page Conseils et historique ont aussi ete clarifies. Aucun build ni test n'a ete lance : la compilation reste reservee a la phase finale.
