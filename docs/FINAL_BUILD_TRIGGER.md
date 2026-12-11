@@ -15,3 +15,5 @@ Retry after adding Microsoft.UI.Xaml.winmd as a direct C++/WinRT metadata refere
 Retry after referencing Microsoft.UI and Microsoft.UI.Xaml WinMD files from the Windows App SDK package.
 
 Run build with WinUI metadata path diagnostics.
+
+Retry after correcting the restored WinUI metadata directory references.
