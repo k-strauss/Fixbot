@@ -1,6 +1,6 @@
 #pragma once
 
-#include "DiagnosticPage.xaml.g.h"
+#include "DiagnosticPage.g.h"
 #include "DiagnosticController.h"
 
 namespace winrt::FixBot::UI::implementation
