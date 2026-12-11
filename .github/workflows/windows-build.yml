@@ -1,8 +1,11 @@
 name: Build Windows
 
 on:
-  # Compilation manuelle uniquement ; aucun build automatique pendant le developpement.
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/FINAL_BUILD_TRIGGER.md'
 
 permissions:
   contents: read
