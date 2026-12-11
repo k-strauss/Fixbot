@@ -131,3 +131,8 @@ La page `RepairsPage` propose trois groupes d'actions : Corbeille, fichiers temp
 ## Phase 8 : conseils et historique raccordes
 
 La page `AdviceHistoryPage` est maintenant connectee a `AdviceHistoryController`. Elle peut relancer une analyse locale pour obtenir des conseils actualises, ou relire independamment les 25 evenements les plus recents. Le controleur travaille hors du thread UI et renvoie le resultat via `DispatcherQueue`. Les conseils restent produits par le moteur C++ a regles locales, sans IA distante ni reseau. L'analyse enregistre son rapport selon le comportement existant ; l'interface signale si cet enregistrement echoue. Compilation et essais reserves a la phase finale.
+
+
+## Etape 9 : finition visuelle
+
+Les ressources partagees de App.xaml harmonisent les titres et cartes et fournissent des couleurs pour les modes clair et sombre. Le selecteur Apparence de MainWindow applique le choix systeme, clair ou sombre a l'interface. Les pages utilisent les styles communs, le defilement vertical, des raccourcis clavier et des proprietes d'accessibilite pour les commandes, les progressions et les messages d'etat. Aucune compilation ni execution n'a ete lancee ; la validation reste reservee a la phase finale.
