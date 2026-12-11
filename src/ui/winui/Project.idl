@@ -1,0 +1,38 @@
+namespace FixBot.UI
+{
+    [default_interface]
+    runtimeclass App : Microsoft.UI.Xaml.Application
+    {
+        App();
+    }
+
+    [default_interface]
+    runtimeclass MainWindow : Microsoft.UI.Xaml.Window
+    {
+        MainWindow();
+    }
+
+    [default_interface]
+    runtimeclass DashboardPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        DashboardPage();
+    }
+
+    [default_interface]
+    runtimeclass DiagnosticPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        DiagnosticPage();
+    }
+
+    [default_interface]
+    runtimeclass RepairsPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        RepairsPage();
+    }
+
+    [default_interface]
+    runtimeclass AdviceHistoryPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        AdviceHistoryPage();
+    }
+}
