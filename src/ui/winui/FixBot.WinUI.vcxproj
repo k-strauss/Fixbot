@@ -56,6 +56,11 @@
 
   <PropertyGroup>
     <TargetFrameworks>UAP10.0</TargetFrameworks>
+    <TargetPlatformIdentifier>UAP</TargetPlatformIdentifier>
+    <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <NuGetTargetMoniker Condition="'$(DesignTimeBuild)' == 'true'">native</NuGetTargetMoniker>
+    <NuGetTargetMoniker Condition="'$(DesignTimeBuild)' != 'true'">UAP,Version=v10.0</NuGetTargetMoniker>
     <OutDir>$(MSBuildThisFileDirectory)..\..\..\build\WinUI\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(MSBuildThisFileDirectory)..\..\..\build\obj\WinUI\$(Platform)\$(Configuration)\</IntDir>
     <CppWinRTOptimized>true</CppWinRTOptimized>
