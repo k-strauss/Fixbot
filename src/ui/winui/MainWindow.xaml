@@ -4,9 +4,30 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="FixBot">
 
-    <Grid>
+    <Grid x:Name="RootLayout" RowSpacing="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="16,8" HorizontalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="Apparence" VerticalAlignment="Center" />
+                <ComboBox x:Name="ThemeSelection"
+                          Width="150"
+                          SelectedIndex="0"
+                          SelectionChanged="ThemeSelection_SelectionChanged"
+                          AutomationProperties.Name="Choisir le thème de l'application">
+                    <ComboBoxItem Content="Système" />
+                    <ComboBoxItem Content="Clair" />
+                    <ComboBoxItem Content="Sombre" />
+                </ComboBox>
+            </StackPanel>
+        </Grid>
+
         <NavigationView
             x:Name="MainNavigation"
+            Grid.Row="1"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="False"
             PaneDisplayMode="Left"
