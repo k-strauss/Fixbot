@@ -21,3 +21,5 @@ Retry after correcting the restored WinUI metadata directory references.
 Retry after adding Microsoft.Windows.ApplicationModel.Resources WinMD dependency.
 
 Retry after referencing all public Windows App SDK metadata files.
+
+Retry after removing unsupported Window Title XAML attribute.
