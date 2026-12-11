@@ -1,3 +1,5 @@
+import "Microsoft.UI.Xaml.idl";
+
 namespace FixBot.UI
 {
     [default_interface]
