@@ -1,6 +1,6 @@
 #pragma once
 
-#include "DashboardPage.g.h"
+#include "DashboardPage.xaml.g.h"
 #include "DashboardController.h"
 
 namespace winrt::FixBot::UI::implementation
