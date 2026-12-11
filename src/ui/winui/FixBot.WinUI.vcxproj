@@ -145,4 +145,8 @@
   <PropertyGroup>
     <XamlNamespace>Microsoft.UI.Xaml</XamlNamespace>
   </PropertyGroup>
+  <PropertyGroup>
+    <XamlLanguage>CppWinRT</XamlLanguage>
+    <CppWinRTProjectLanguage>C++/WinRT</CppWinRTProjectLanguage>
+  </PropertyGroup>
 </Project>
