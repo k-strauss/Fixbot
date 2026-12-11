@@ -1,6 +1,6 @@
 #pragma once
 
-#include "AdviceHistoryPage.g.h"
+#include "AdviceHistoryPage.xaml.g.h"
 #include "AdviceHistoryController.h"
 
 namespace winrt::FixBot::UI::implementation
