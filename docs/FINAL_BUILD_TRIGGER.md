@@ -25,3 +25,5 @@ Retry after referencing all public Windows App SDK metadata files.
 Retry after removing unsupported Window Title XAML attribute.
 
 Retry after declaring Window.Content explicitly.
+
+Retry after correcting the C++/WinRT executable path quoting.
