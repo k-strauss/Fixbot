@@ -41,7 +41,8 @@ namespace
 
         const DWORD attributes = GetFileAttributesW(directory.c_str());
         if (attributes == INVALID_FILE_ATTRIBUTES ||
-            (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
+            (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0 ||
+            (attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
             return L"";
 
         return directory + L"\\history.log";
@@ -128,10 +129,13 @@ namespace FixBot
         const bool gotSize = GetFileSizeEx(file, &size) != FALSE;
         bool success = safeFile && gotSize && size.QuadPart >= 0 && size.QuadPart <= kMaxHistoryBytes;
 
+        LONGLONG effectiveSize = size.QuadPart;
         if (success && size.QuadPart == 0)
         {
             const wchar_t bom = static_cast<wchar_t>(0xFEFF);
             success = WriteAll(file, &bom, sizeof(bom));
+            if (success)
+                effectiveSize = sizeof(bom);
         }
 
         std::wstring line =
@@ -143,7 +147,7 @@ namespace FixBot
         {
             const unsigned long long byteCount =
                 static_cast<unsigned long long>(line.size()) * sizeof(wchar_t);
-            success = byteCount <= static_cast<unsigned long long>(kMaxHistoryBytes - size.QuadPart);
+            success = byteCount <= static_cast<unsigned long long>(kMaxHistoryBytes - effectiveSize);
             if (success)
                 success = WriteAll(file, line.data(), static_cast<DWORD>(byteCount));
         }
