@@ -11,3 +11,5 @@ Retry after explicitly declaring the Windows App SDK native transitive packages.
 Retry after importing Microsoft.UI.Xaml.idl to resolve WinUI runtime classes.
 
 Retry after adding Microsoft.UI.Xaml.winmd as a direct C++/WinRT metadata reference.
+
+Retry after referencing Microsoft.UI and Microsoft.UI.Xaml WinMD files from the Windows App SDK package.
