@@ -87,18 +87,6 @@
     <Page Include="AdviceHistoryPage.xaml" />
     <Page Include="RepairsPage.xaml" />
     <Page Include="DashboardPage.xaml" />
-    <Page Include="DiagnosticPage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="AdviceHistoryPage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="RepairsPage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="DashboardPage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <ClInclude Include="pch.h" />
     <ClInclude Include="App.xaml.h" />
     <ClInclude Include="MainWindow.xaml.h" />
