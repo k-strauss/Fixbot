@@ -1,1 +1,1 @@
-Final build retry after moving UAP target framework to the evaluated project properties.
+Retry final WinUI build with UAP10.0 target framework moniker.
