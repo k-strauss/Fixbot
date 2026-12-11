@@ -31,3 +31,5 @@ Retry after correcting the C++/WinRT executable path quoting.
 Retry after pointing CppWinRTPath at the NuGet bin directory.
 
 Retry after adding Microsoft.Web.WebView2 Core metadata reference.
+
+Retry after setting XamlNamespace to Microsoft.UI.Xaml.
