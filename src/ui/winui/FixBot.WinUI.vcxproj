@@ -63,6 +63,11 @@
       <WinMDFile>true</WinMDFile>
       <CopyLocal>false</CopyLocal>
     </Reference>
+    <Reference Include="Microsoft.Windows.ApplicationModel.Resources">
+      <HintPath>$(MSBuildThisFileDirectory)packages\\Microsoft.WindowsAppSDK.Foundation.2.7.0\\metadata\\Microsoft.Windows.ApplicationModel.Resources.winmd</HintPath>
+      <WinMDFile>true</WinMDFile>
+      <CopyLocal>false</CopyLocal>
+    </Reference>
   </ItemGroup>
 
   <PropertyGroup>
